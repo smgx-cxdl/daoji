@@ -174,6 +174,9 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pB .dlg-b { display: flex; gap: 10px; justify-content: center; }
 #pB .dlg-b button { font-size: 15px; padding: 8px 22px; }
 #pB .dlg-b .danger { background: var(--red); border-color: var(--red); color: #fff; }
+/* 不能点的格子（序号列、列标题）用浅灰填充；能点能输入的保持白色 */
+#pA .rn, #pA .hd .body > div, #pA .m-no, #pA .mhd .m-body > div,
+#pB .rn, #pB .hd .body > div { background: #f0f0f0; }
 </style>
 </head>
 <body>
