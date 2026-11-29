@@ -204,6 +204,8 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
 #pC .hd .body > div.ckh { background: #fff; cursor: pointer; user-select: none; }
 #pC .hd .body > div.ckh:active { background: #eee; }
+#pC .hd .body > div.txh { background: #fff; cursor: pointer; user-select: none; }
+#pC .hd .body > div.txh:active { background: #eee; }
 #pC .list { counter-reset: rowno var(--start, 0); }
 #pC .list .row { counter-increment: rowno; }
 #pC .list .rn::before { content: counter(rowno); }
@@ -341,15 +343,15 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   <div class="cols">
     <div class="col">
       <div class="ttl">外出物品清单</div>
-      <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div class="ckh">确认</div></div></div>
+      <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
       <div class="list" id="c-list0"></div>
     </div>
     <div class="col">
-      <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div class="ckh">确认</div></div></div>
+      <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
       <div class="list" id="c-list1" style="--start:20"></div>
       <div class="gap"></div>
       <div class="ttl">临时用品清单</div>
-      <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div class="ckh">确认</div></div></div>
+      <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
       <div class="list" id="c-list2"></div>
     </div>
   </div>
@@ -1620,6 +1622,16 @@ function copyToClipboard(text, btn) {
     save();
     flash(btn, "导入成功");
   }
+  // 点「项目」标题：清空这一栏里所有的项目文字（✔ 不动）
+  [].forEach.call(document.querySelectorAll("#pC .txh"), function (h, k) {
+    h.onclick = function () {
+      var rows = [].slice.call(boxes[k].children);
+      if (!rows.some(function (el) { return el._r.t; })) return;
+      if (!confirm("清空这一栏所有的项目文字？（✔ 不会动）")) return;
+      rows.forEach(function (el) { el._r.t = ""; el._t.value = ""; });
+      save();
+    };
+  });
   // 点「确认」标题：清空这一栏里所有的 ✔（只清 ✔，项目文字不动）
   [].forEach.call(document.querySelectorAll("#pC .ckh"), function (h, k) {
     h.onclick = function () {
