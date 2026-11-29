@@ -36,7 +36,10 @@
     border: none; background: transparent; color: var(--ink); cursor: pointer;
   }
   #pgbar button:disabled { color: #ccc; cursor: default; }
-  #pgtxt { min-width: 118px; text-align: center; }
+  #pgtxt { display: flex; gap: 6px; align-items: center; }
+  #pgbar button.tab { font-size: 14px; width: auto; min-width: 64px; height: 30px; padding: 0 10px;
+    border: 1px solid var(--grid); color: #666; }
+  #pgbar button.tab.on { border-color: var(--ink); color: var(--ink); font-weight: bold; background: #f0f0f0; }
 
   /* 右上角「复制文字」按钮（两页共用） */
   .cprow { display: flex; justify-content: flex-end; gap: 8px; margin: -8px 0 10px; }
@@ -208,7 +211,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     font: inherit; font-size: 12px; color: var(--ink); padding: 0 4px; border-radius: 0; outline: none;
     pointer-events: none; }
 #pC .row input:focus { pointer-events: auto; background: #fff8e6; }
-#pC .ck { display: flex; align-items: center; justify-content: center; font-size: 16px; color: #1a8a3a;
+#pC .ck { display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; font-weight: normal; color: #1a8a3a;
     cursor: pointer; user-select: none; }
 #pC .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
 </style>
@@ -316,7 +319,11 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 
 <div id="pgbar">
   <button type="button" id="pgPrev" aria-label="上一页">‹</button>
-  <span id="pgtxt">第 1 页，共 2 页</span>
+  <span id="pgtxt">
+    <button type="button" class="tab" data-i="0">倒数日</button>
+    <button type="button" class="tab" data-i="1">库存</button>
+    <button type="button" class="tab" data-i="2">清单</button>
+  </span>
   <button type="button" id="pgNext" aria-label="下一页">›</button>
 </div>
 
@@ -1598,12 +1605,14 @@ function copyToClipboard(text, btn) {
   var next = document.getElementById("pgNext");
   var bar = document.getElementById("pgbar");
   var TOTAL = 3, cur = 0, raf = 0;
+  var tabs = document.querySelectorAll("#pgbar .tab");
+  [].forEach.call(tabs, function (b) { b.onclick = function () { go(+b.getAttribute("data-i")); }; });
 
   function sync() {
     raf = 0;
     var w = pager.clientWidth || 1;
     cur = Math.max(0, Math.min(TOTAL - 1, Math.round(pager.scrollLeft / w)));
-    txt.textContent = "第 " + (cur + 1) + " 页，共 " + TOTAL + " 页";
+    [].forEach.call(tabs, function (b) { b.classList.toggle("on", +b.getAttribute("data-i") === cur); });
     prev.disabled = cur === 0;
     next.disabled = cur === TOTAL - 1;
   }
