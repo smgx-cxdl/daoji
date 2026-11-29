@@ -485,7 +485,7 @@ function copyToClipboard(text, btn) {
     var t = dayNum(todayIso()), r = row._r;
     var left = r.to ? dayNum(r.to) - t : null;                          // 余天：至 − 今天
     row._rem.textContent = left === null ? "" : String(left);
-    row._rem.classList.toggle("low", left !== null && left <= 6);        // 6 天及以下（含已过期的负数）显示红色，更多显示黑色
+    row._rem.classList.toggle("low", left !== null && left <= 3);        // 3 天及以下（含已过期的负数）显示红色，更多显示黑色
   }
   function updateAllRem() { [].forEach.call(box.children, updateRem); }
 
@@ -690,7 +690,7 @@ function copyToClipboard(text, btn) {
     var m = row._m;
     var left = m.due ? dayNum(m.due) - dayNum(todayIso()) : null;       // 余天：限期 − 今天
     row._rem.textContent = left === null ? "" : String(left);
-    row._rem.classList.toggle("low", left !== null && left <= 6);        // 6 天及以下（含已过期）红色，其余黑色
+    row._rem.classList.toggle("low", left !== null && left <= 3);        // 3 天及以下（含已过期）红色，其余黑色
   }
   function updateMiniAll() { [].forEach.call(miniBox.children, updateMini); }
 
