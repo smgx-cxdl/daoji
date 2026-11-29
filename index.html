@@ -264,7 +264,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 
 <main class="sheet">
   <div class="today" id="a-today"></div>
-  <div class="cprow"><button type="button" class="cpbtn exbtn">导出</button><button type="button" class="cpbtn imbtn">导入</button></div>
+  <div class="cprow"><button type="button" class="cpbtn" id="all-bk">全部备份</button><button type="button" class="cpbtn" id="all-rs">全部恢复</button><button type="button" class="cpbtn exbtn">导出</button><button type="button" class="cpbtn imbtn">导入</button></div>
 
   <div class="row hd">
     <div class="rn"></div>
@@ -1708,6 +1708,58 @@ function copyToClipboard(text, btn) {
     rows.forEach(function (el) { el._r.c = false; el._ck.textContent = ""; });
     save();
   };
+})();
+</script>
+<script>
+/* ===== 全部备份 / 全部恢复：把 4 页的内容一次导出成一段文字，换手机时一次导回来 ===== */
+(function () {
+  var KEYS = ["tracker-v1", "stock-v1", "lists-v1", "carry-v1"];     // 第1页(倒数日) 第2页(库存) 第3页(清单) 第4页(携带品)
+  var HEAD = "全部备份V1";
+  function build() {
+    var d = {}, n = new Date();
+    KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v) d[k] = v; } catch (e) {} });
+    return HEAD + "\n" + "导出时间：" + n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate() + "\n" + JSON.stringify(d);
+  }
+  function parse(text) {
+    text = (text || "").trim();
+    if (text.indexOf(HEAD) !== 0) return null;
+    var i = text.indexOf("{");
+    if (i < 0) return null;
+    var obj = null;
+    try { obj = JSON.parse(text.slice(i)); } catch (e) { return null; }
+    if (!obj || typeof obj !== "object") return null;
+    var out = {};
+    KEYS.forEach(function (k) {
+      if (typeof obj[k] === "string") { try { JSON.parse(obj[k]); out[k] = obj[k]; } catch (e) {} }
+    });
+    return out;
+  }
+  function flash(btn, msg) {
+    if (btn._o === undefined) btn._o = btn.textContent;
+    btn.textContent = msg; clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = btn._o; }, 1800);
+  }
+  function apply(text, btn) {
+    var d = parse(text);
+    if (!d) { flash(btn, "内容无效"); alert("粘贴的内容不是「全部备份」导出的文字，请把导出的文字完整复制后再试。"); return; }
+    if (!confirm("恢复会用这段备份覆盖这台设备上 4 页的全部内容，确定吗？")) return;
+    KEYS.forEach(function (k) {
+      try { if (d[k] !== undefined) localStorage.setItem(k, d[k]); else localStorage.removeItem(k); } catch (e) {}
+    });
+    flash(btn, "恢复成功");
+    setTimeout(function () { location.reload(); }, 400);
+  }
+  var bk = document.getElementById("all-bk"), rs = document.getElementById("all-rs");
+  bk.onclick = function () { copyToClipboard(build(), bk); };
+  rs.onclick = function () {
+    function ask() { apply(prompt("请把「全部备份」导出的文字粘贴到这里："), rs); }
+    if (navigator.clipboard && navigator.clipboard.readText && window.isSecureContext) {
+      navigator.clipboard.readText().then(function (t) {
+        if (t && t.indexOf(HEAD) === 0) apply(t, rs); else ask();
+      }, ask);
+    } else ask();
+  };
+  window.__bkAll = { build: build, parse: parse };
 })();
 </script>
 <script>
