@@ -178,6 +178,38 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pA .rn, #pA .hd .body > div, #pA .m-no, #pA .mhd .m-body > div,
 #pB .rn, #pB .hd .body > div { background: #f0f0f0; }
 </style>
+<style>
+/* ===== 第 3 页：物品清单（两栏排版，一屏放下）===== */
+#pC .sheet { max-width: 560px; margin: 12px auto; padding: 10px 8px 14px;
+    background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+#pC .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+#pC .gap { height: 12px; }
+#pC .cprow { margin: 0 0 8px; }
+#pC .cpbtn { font: inherit; font-size: 12px; line-height: 1.2; padding: 5px 11px; border: 1px solid var(--ink);
+    background: #fff; color: var(--ink); border-radius: 0; cursor: pointer; min-width: 74px; }
+#pC .cpbtn:active { background: #eee; }
+#pC .ttl { background: #f0f0f0; border: 1px solid var(--grid); text-align: center; padding: 9px 0;
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
+#pC .row { display: grid; grid-template-columns: 24px minmax(0, 1fr); -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; }
+#pC .body { display: grid; grid-template-columns: minmax(0, 1fr) 38px; }
+#pC .body > *, #pC .rn { min-height: 26px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
+#pC .rn { border-left: 1px solid var(--grid); display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
+#pC .hd .rn, #pC .hd .body > * { border-top: 1px solid var(--grid); min-height: 28px; }
+#pC .hd .body > div { display: flex; align-items: center; justify-content: center; background: #f0f0f0;
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+#pC .list { counter-reset: rowno var(--start, 0); }
+#pC .list .row { counter-increment: rowno; }
+#pC .list .rn::before { content: counter(rowno); }
+#pC .row input { width: 100%; height: 100%; min-height: 26px; border: none; background: transparent;
+    font: inherit; font-size: 12px; color: var(--ink); padding: 0 4px; border-radius: 0; outline: none;
+    pointer-events: none; }
+#pC .row input:focus { pointer-events: auto; background: #fff8e6; }
+#pC .ck { display: flex; align-items: center; justify-content: center; font-size: 16px; color: #1a8a3a;
+    cursor: pointer; user-select: none; }
+#pC .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+</style>
 </head>
 <body>
 <div id="pager">
@@ -257,6 +289,26 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 </div>
 
 
+  </section>
+  <section class="page" id="pC">
+<main class="sheet">
+  <div class="cprow"><button type="button" class="cpbtn" id="c-ex">导出</button><button type="button" class="cpbtn" id="c-im">导入</button></div>
+  <div class="cols">
+    <div class="col">
+      <div class="ttl">外出物品清单</div>
+      <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div>确认</div></div></div>
+      <div class="list" id="c-list0"></div>
+    </div>
+    <div class="col">
+      <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div>确认</div></div></div>
+      <div class="list" id="c-list1" style="--start:20"></div>
+      <div class="gap"></div>
+      <div class="ttl">临时用品清单</div>
+      <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div>确认</div></div></div>
+      <div class="list" id="c-list2"></div>
+    </div>
+  </div>
+</main>
   </section>
 </div>
 
@@ -1311,6 +1363,220 @@ function copyToClipboard(text, btn) {
 })();
 </script>
 <script>
+/* ===== 第 3 页：物品清单（点确认格出现 ✔，再点消失；长按拖动换顺序）===== */
+(function () {
+  var KEY = "lists-v1", SIZES = [20, 5, 14];     // 左栏 1-20；右栏上 21-25；右栏下 临时用品 1-14
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  var srcs = [[], [], []];
+  if (saved && saved.l) {
+    if (saved.v === 2) srcs = saved.l;
+    else {                                         // 旧版：外出物品是 25 行的一整列，拆成 20 + 5
+      var o0 = saved.l[0] || [];
+      srcs = [o0.slice(0, 20), o0.slice(20, 25), saved.l[1] || []];
+    }
+  }
+  var data = [];
+  SIZES.forEach(function (n, k) {
+    var src = srcs[k] || [], arr = [];
+    for (var i = 0; i < n; i++) { var o = src[i] || {}; arr.push({ t: o.t || "", c: !!o.c }); }
+    data.push(arr);
+  });
+  function save() {
+    var out = data.map(function (arr) { return arr.map(function (r) { return { t: r.t, c: r.c }; }); });
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 2, l: out })); } catch (e) {}
+  }
+
+  function enableDrag(box, onDrop) {
+    var LONG = 400, SLOP = 8;
+    var press = null, drag = null, lastTouch = 0, suppressUntil = 0, lastY = 0, asTimer = null;
+    function cancelPress() { if (press) { clearTimeout(press.timer); press = null; } }
+    function startPress(row, x, y) {
+      cancelPress();
+      press = { row: row, x: x, y: y, timer: setTimeout(beginDrag, LONG) };
+    }
+    function beginDrag() {
+      if (!press) return;
+      var row = press.row;
+      drag = { row: row, grab: press.y - row.getBoundingClientRect().top };
+      lastY = press.y; press = null;
+      try { var ae = document.activeElement; if (ae && row.contains(ae)) ae.blur(); } catch (e) {}
+      document.body.classList.add("dragging");
+      row._body.classList.add("lift");
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+      asTimer = setInterval(function () {      // 拖到屏幕上下边缘时自动滚动
+        if (!drag) return;
+        var v = 0;
+        if (lastY < 70) v = -Math.min(16, (70 - lastY) / 4 + 2);
+        else if (lastY > window.innerHeight - 70) v = Math.min(16, (lastY - (window.innerHeight - 70)) / 4 + 2);
+        if (v) { window.scrollBy(0, v); moveDrag(lastY); }
+      }, 16);
+    }
+    function moveDrag(y) {
+      lastY = y;
+      var row = drag.row, h = row.offsetHeight, br = box.getBoundingClientRect();
+      var desired = Math.max(br.top - 6, Math.min(y - drag.grab, br.bottom - h + 6));
+      var dy = desired - row.getBoundingClientRect().top;
+      for (var g = 0; g < 12; g++) {
+        var next = row.nextElementSibling, prev = row.previousElementSibling;
+        if (dy > h / 2 && next) box.insertBefore(row, next.nextSibling);
+        else if (dy < -h / 2 && prev) box.insertBefore(row, prev);
+        else break;
+        dy = desired - row.getBoundingClientRect().top;
+      }
+      row._body.style.transform = "translateY(" + dy + "px)";
+    }
+    function endDrag() {
+      var row = drag.row;
+      clearInterval(asTimer); asTimer = null;
+      row._body.style.transform = ""; row._body.classList.remove("lift");
+      document.body.classList.remove("dragging");
+      drag = null; suppressUntil = Date.now() + 500;
+      onDrop([].map.call(box.children, function (el) { return el._r; }));
+    }
+    function pressable(e) {
+      var row = e.target.closest ? e.target.closest(".row") : null;
+      if (!row || e.target.closest(".rn") || e.target === document.activeElement) return null;
+      return row;
+    }
+    box.addEventListener("touchstart", function (e) {
+      lastTouch = Date.now();
+      if (e.touches.length !== 1) { cancelPress(); return; }
+      var row = pressable(e);
+      if (row) startPress(row, e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    box.addEventListener("touchmove", function (e) {
+      lastTouch = Date.now();
+      var t = e.touches[0];
+      if (drag) { if (e.cancelable) e.preventDefault(); moveDrag(t.clientY); return; }
+      if (press && (Math.abs(t.clientX - press.x) > SLOP || Math.abs(t.clientY - press.y) > SLOP)) cancelPress();
+    }, { passive: false });
+    function endTouch(e) {
+      lastTouch = Date.now();
+      if (drag) { if (e.cancelable) e.preventDefault(); endDrag(); }
+      cancelPress();
+    }
+    box.addEventListener("touchend", endTouch);
+    box.addEventListener("touchcancel", endTouch);
+    box.addEventListener("contextmenu", function (e) { if (drag || press) e.preventDefault(); });
+    box.addEventListener("mousedown", function (e) {
+      if (Date.now() - lastTouch < 800 || e.button !== 0) return;
+      var row = pressable(e);
+      if (row) startPress(row, e.clientX, e.clientY);
+    });
+    document.addEventListener("mousemove", function (e) {
+      if (!box.offsetParent) return;
+      if (Date.now() - lastTouch < 800) return;
+      if (drag && drag.row.parentNode === box) { e.preventDefault(); moveDrag(e.clientY); return; }
+      if (press && press.row.parentNode === box && (Math.abs(e.clientX - press.x) > SLOP || Math.abs(e.clientY - press.y) > SLOP)) cancelPress();
+    });
+    document.addEventListener("mouseup", function () {
+      if (Date.now() - lastTouch < 800) return;
+      if (drag && drag.row.parentNode === box) endDrag();
+      if (press && press.row.parentNode === box) cancelPress();
+    });
+    box.addEventListener("click", function (e) {      // 拖动刚结束时，吞掉紧跟着的那一下点击
+      if (Date.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  }
+
+  SIZES.forEach(function (n, k) {
+    var box = document.getElementById("c-list" + k);
+    data[k].forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "row"; row._r = r;
+      var rn = document.createElement("div"); rn.className = "rn";
+
+      var t = document.createElement("input");
+      t.type = "text"; t.maxLength = 40; t.autocomplete = "off"; t.value = r.t;
+      t.addEventListener("input", function () { r.t = t.value; save(); });
+      t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
+      var tw = document.createElement("div"); tw.appendChild(t);
+      tw.onclick = function (e) { if (e.target !== t) t.focus(); };    // 点一下格子才聚焦输入
+
+      var ck = document.createElement("div");
+      ck.className = "ck"; ck.textContent = r.c ? "✔" : "";
+      ck.onclick = function () { r.c = !r.c; ck.textContent = r.c ? "✔" : ""; save(); };
+
+      var body = document.createElement("div");
+      body.className = "body"; body.appendChild(tw); body.appendChild(ck);
+      row._body = body; row._t = t; row._ck = ck;
+      row.appendChild(rn); row.appendChild(body);
+      box.appendChild(row);
+    });
+    enableDrag(box, function (order) {
+      if (order.some(function (r, i) { return r !== data[k][i]; })) { data[k] = order; save(); }
+    });
+  });
+
+  // ===== 本页单独导出 / 导入（和另两页互不相干）=====
+  var boxes = SIZES.map(function (n, k) { return document.getElementById("c-list" + k); });
+  function rowsOf(ks) {                    // 把几个栏按显示顺序接成一列行
+    var out = [];
+    ks.forEach(function (k) { [].forEach.call(boxes[k].children, function (el) { out.push(el); }); });
+    return out;
+  }
+  var SECS = [{ name: "外出物品清单", ks: [0, 1] }, { name: "临时用品清单", ks: [2] }];
+  function build() {
+    var out = ["物品清单"];
+    SECS.forEach(function (sec) {
+      out.push("", "【" + sec.name + "】");
+      rowsOf(sec.ks).forEach(function (el, i) {
+        var r = el._r;
+        if (!r.t && !r.c) return;
+        out.push((i + 1) + ". " + r.t + (r.c ? "\u3000✔" : ""));
+      });
+    });
+    return out.join("\n");
+  }
+  function parse(text) {
+    text = text.replace(/\r/g, "");
+    if (/今日日期/.test(text) || !/【/.test(text)) return null;
+    var res = {}, cur = null, found = false;
+    text.split("\n").forEach(function (ln) {
+      var h = /【\s*([^】]*?)\s*】/.exec(ln);
+      if (h) { cur = null; SECS.forEach(function (sec) { if (sec.name === h[1]) { cur = sec.name; res[cur] = res[cur] || {}; found = true; } }); return; }
+      if (!cur) return;
+      var m = /^\s*(\d+)\s*[.．、]\s*(.*?)[\s\u3000]*(✔)?\s*$/.exec(ln);
+      if (m) res[cur][+m[1] - 1] = { t: m[2], c: !!m[3] };
+    });
+    return found ? res : null;
+  }
+  function flash(btn, msg) {
+    if (btn._o === undefined) btn._o = btn.textContent;
+    btn.textContent = msg; clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = btn._o; }, 1800);
+  }
+  function apply(text, btn) {
+    var res = null;
+    try { res = parse(text || ""); } catch (e) {}
+    if (!res) { flash(btn, "内容无效"); alert("粘贴的内容不是本页导出的物品清单，请把导出的文字完整复制后再试。"); return; }
+    if (!confirm("导入会用这段文字覆盖本页的全部内容，确定吗？")) return;
+    SECS.forEach(function (sec) {
+      var items = res[sec.name] || {};
+      rowsOf(sec.ks).forEach(function (el, i) {
+        var o = items[i] || { t: "", c: false };
+        el._r.t = o.t; el._r.c = o.c;
+        el._t.value = o.t; el._ck.textContent = o.c ? "✔" : "";
+      });
+    });
+    save();
+    flash(btn, "导入成功");
+  }
+  var exB = document.getElementById("c-ex"), imB = document.getElementById("c-im");
+  exB.onclick = function () { copyToClipboard(build(), exB); };
+  imB.onclick = function () {
+    function ask() { apply(prompt("请把导出的文字粘贴到这里："), imB); }
+    if (navigator.clipboard && navigator.clipboard.readText && window.isSecureContext) {
+      navigator.clipboard.readText().then(function (t) {
+        if (t && t.indexOf("【") >= 0 && t.indexOf("今日日期") < 0) apply(t, imB); else ask();
+      }, ask);
+    } else ask();
+  };
+  window.__bkC = { build: build, parse: parse };
+})();
+</script>
+<script>
 /* ===== 翻页 ===== */
 (function () {
   var pager = document.getElementById("pager");
@@ -1318,7 +1584,7 @@ function copyToClipboard(text, btn) {
   var prev = document.getElementById("pgPrev");
   var next = document.getElementById("pgNext");
   var bar = document.getElementById("pgbar");
-  var TOTAL = 2, cur = 0, raf = 0;
+  var TOTAL = 3, cur = 0, raf = 0;
 
   function sync() {
     raf = 0;
