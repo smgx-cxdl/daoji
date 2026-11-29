@@ -295,7 +295,7 @@ function copyToClipboard(text, btn) {
 /* ===== 第 1 页：倒数日 ===== */
 
 (function () {
-  var ROWS = 10, MINI_ROWS = 5, KEY = "tracker-v1";
+  var ROWS = 11, MINI_ROWS = 5, KEY = "tracker-v1";
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function iso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
@@ -421,7 +421,7 @@ function copyToClipboard(text, btn) {
     var t = dayNum(todayIso()), r = row._r;
     var left = r.to ? dayNum(r.to) - t : null;                          // 余天：至 − 今天
     row._rem.textContent = left === null ? "" : String(left);
-    row._rem.classList.toggle("low", left !== null && left <= 5);        // 5 天及以下（含已过期的负数）显示红色，更多显示黑色
+    row._rem.classList.toggle("low", left !== null && left <= 6);        // 6 天及以下（含已过期的负数）显示红色，更多显示黑色
   }
   function updateAllRem() { [].forEach.call(box.children, updateRem); }
 
@@ -626,7 +626,7 @@ function copyToClipboard(text, btn) {
     var m = row._m;
     var left = m.due ? dayNum(m.due) - dayNum(todayIso()) : null;       // 余天：限期 − 今天
     row._rem.textContent = left === null ? "" : String(left);
-    row._rem.classList.toggle("low", left !== null && left <= 5);        // 5 天及以下（含已过期）红色，其余黑色
+    row._rem.classList.toggle("low", left !== null && left <= 6);        // 6 天及以下（含已过期）红色，其余黑色
   }
   function updateMiniAll() { [].forEach.call(miniBox.children, updateMini); }
 
@@ -846,7 +846,7 @@ function copyToClipboard(text, btn) {
 
 (function () {
   var ROWS = 15, KEY = "stock-v1";
-  var LOW = 5;   // 可供天数 ≤ 5 显示红色，高于 5 显示黑色
+  var LOW = 6;   // 可供天数 ≤ 6 显示红色，高于 6 显示黑色
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function num(s) { var n = parseFloat(s); return isNaN(n) ? null : n; }
@@ -1246,7 +1246,7 @@ function copyToClipboard(text, btn) {
           var r = parseRow(l); if (!r) return;
           var isMini = ("库存" in r.f) || ("限期" in r.f) || (!("自" in r.f) && !("期限" in r.f) && !("至" in r.f) && !("历时" in r.f) && si >= 1);
           if (isMini) { if (r.i >= 0 && r.i < 5) mini[r.i] = { text: r.name, stock: numv(r.f["库存"]), due: pdate(r.f["限期"]) }; }
-          else if (r.i >= 0 && r.i < 10) {
+          else if (r.i >= 0 && r.i < 11) {
             var from = pdate(r.f["自"]);
             var term = intv(r.f["期限"]);
             var to = pdate(r.f["至"]);
@@ -1280,7 +1280,7 @@ function copyToClipboard(text, btn) {
     if (!confirm("导入会用这段文字覆盖本设备上" + (res.a && res.b ? "两页" : "对应那一页") + "的全部内容，确定吗？")) return;
     if (res.a) {
       var a = load(K1);
-      a.rows = fill(res.a.rows, 10, function () { return { text: "", from: "", term: "", to: "" }; });
+      a.rows = fill(res.a.rows, 11, function () { return { text: "", from: "", term: "", to: "" }; });
       a.mini = fill(res.a.mini, 5, function () { return { text: "", stock: "", due: "" }; });
       try { localStorage.setItem(K1, JSON.stringify(a)); } catch (e) {}
     }
