@@ -1718,7 +1718,10 @@ function copyToClipboard(text, btn) {
   var prev = document.getElementById("pgPrev");
   var next = document.getElementById("pgNext");
   var bar = document.getElementById("pgbar");
-  var TOTAL = 4, cur = 0, raf = 0;
+  var TOTAL = 4, cur = 0, raf = 0, userMoved = false;
+  var want = 0;                                   // 上次停留的页（打开时直接回到那一页）
+  try { want = Math.max(0, Math.min(TOTAL - 1, parseInt(localStorage.getItem("lastPage"), 10) || 0)); } catch (e) {}
+  function restore() { pager.scrollLeft = want * pager.clientWidth; }
   var tabs = document.querySelectorAll("#pgbar .tab");
   [].forEach.call(tabs, function (b) { b.onclick = function () { go(+b.getAttribute("data-i")); }; });
 
@@ -1729,13 +1732,16 @@ function copyToClipboard(text, btn) {
     [].forEach.call(tabs, function (b) { b.classList.toggle("on", +b.getAttribute("data-i") === cur); });
     prev.disabled = cur === 0;
     next.disabled = cur === TOTAL - 1;
+    if (userMoved) { try { localStorage.setItem("lastPage", String(cur)); } catch (e) {} }   // 记住退出时停在哪一页
   }
-  pager.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  pager.addEventListener("scroll", function () { userMoved = true; if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
   window.addEventListener("resize", function () { pager.scrollLeft = cur * pager.clientWidth; sync(); });
   function go(i) { pager.scrollTo({ left: i * pager.clientWidth, behavior: "instant" }); }   // 直接跳到那一页，不要滑动动画
   prev.onclick = function () { go(cur - 1); };
   next.onclick = function () { go(cur + 1); };
+  restore();
   sync();
+  window.addEventListener("load", function () { if (!userMoved) { restore(); sync(); } });   // 页面布局完成后再对一次
 
   // 键盘弹出（正在输入）时先把页码条收起来，免得挡住输入框
   var t;
