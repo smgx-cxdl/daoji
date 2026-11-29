@@ -248,7 +248,9 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pD .ck { display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; font-weight: normal; color: #1a8a3a;
     cursor: pointer; user-select: none; }
 #pD .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
-#pD .body { grid-template-columns: minmax(0, 1fr) 56px; }
+#pD .body { grid-template-columns: minmax(0, 1fr) 70px; }
+#pD .hd .body > div.txh { background: #fff; cursor: pointer; user-select: none; }
+#pD .hd .body > div.txh:active { background: #eee; }
 #pD .row { grid-template-columns: 30px minmax(0, 1fr); }
 #pD .row input { font-size: 13px; }
 #pD .ck { font-size: 13px; }
@@ -356,7 +358,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   <section class="page" id="pD">
 <main class="sheet">
   <div class="ttl">随身物品带走</div>
-  <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div class="ckh">确认</div></div></div>
+  <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
   <div class="list" id="d-list"></div>
 </main>
   </section>
@@ -1678,6 +1680,14 @@ function copyToClipboard(text, btn) {
     if (order.some(function (r, i) { return r !== data[i]; })) { data = order; save(); }
   });
 
+  // 点「项目」标题：清空这一栏所有项目文字（✔ 不动）
+  document.querySelector("#pD .txh").onclick = function () {
+    var rows = [].slice.call(box.children);
+    if (!rows.some(function (el) { return el._r.t; })) return;
+    if (!confirm("清空这一栏所有的项目文字？（✔ 不会动）")) return;
+    rows.forEach(function (el) { el._r.t = ""; el._t.value = ""; });
+    save();
+  };
   // 点「确认」标题：清空这一栏所有 ✔（项目文字不动）
   document.querySelector("#pD .ckh").onclick = function () {
     var rows = [].slice.call(box.children);
