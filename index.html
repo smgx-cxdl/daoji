@@ -845,7 +845,7 @@ function copyToClipboard(text, btn) {
 /* ===== 第 2 页：库存 ===== */
 
 (function () {
-  var ROWS = 15, KEY = "stock-v1";
+  var ROWS = 14, KEY = "stock-v1";
   var LOW = 6;   // 可供天数 ≤ 6 显示红色，高于 6 显示黑色
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -1260,7 +1260,7 @@ function copyToClipboard(text, btn) {
     if (B) {
       var rs = [];
       B.lines.forEach(function (l) {
-        var r = parseRow(l); if (!r || r.i < 0 || r.i >= 15) return;
+        var r = parseRow(l); if (!r || r.i < 0 || r.i >= 14) return;
         rs[r.i] = { name: r.name, stock: numv(r.f["存量"]), use: numv(r.f["日用量"]) };
       });
       res.b = { rows: rs };
@@ -1285,7 +1285,7 @@ function copyToClipboard(text, btn) {
       try { localStorage.setItem(K1, JSON.stringify(a)); } catch (e) {}
     }
     if (res.b) {
-      var b = { rows: fill(res.b.rows, 15, function () { return { name: "", stock: "", use: "" }; }), undo: null };
+      var b = { rows: fill(res.b.rows, 14,function () { return { name: "", stock: "", use: "" }; }), undo: null };
       try { localStorage.setItem(K2, JSON.stringify(b)); } catch (e) {}
     }
     flash(btn, "导入成功");
