@@ -37,7 +37,7 @@
   }
   #pgbar button:disabled { color: #ccc; cursor: default; }
   #pgtxt { display: flex; gap: 6px; align-items: center; }
-  #pgbar button.tab { font-size: 14px; width: auto; min-width: 64px; height: 30px; padding: 0 10px;
+  #pgbar button.tab { font-size: 14px; width: auto; min-width: 0; height: 30px; padding: 0 9px;
     border: 1px solid var(--grid); color: #666; }
   #pgbar button.tab.on { border-color: var(--ink); color: var(--ink); font-weight: bold; background: #f0f0f0; }
 
@@ -215,6 +215,44 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     cursor: pointer; user-select: none; }
 #pC .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
 </style>
+<style>
+/* ===== 第 4 页：随身物品带走===== */
+#pD .sheet { max-width: 560px; margin: 12px auto; padding: 10px 8px 14px;
+    background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+#pD .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+#pD .gap { height: 12px; }
+#pD .cprow { margin: 0 0 8px; }
+#pD .cpbtn { font: inherit; font-size: 12px; line-height: 1.2; padding: 5px 11px; border: 1px solid var(--ink);
+    background: #fff; color: var(--ink); border-radius: 0; cursor: pointer; min-width: 74px; }
+#pD .cpbtn:active { background: #eee; }
+#pD .ttl { background: #f0f0f0; border: 1px solid var(--grid); text-align: center; padding: 9px 0;
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
+#pD .row { display: grid; grid-template-columns: 24px minmax(0, 1fr); -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; }
+#pD .body { display: grid; grid-template-columns: minmax(0, 1fr) 46px; }
+#pD .body > *, #pD .rn { min-height: 26px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
+#pD .rn { border-left: 1px solid var(--grid); display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
+#pD .hd .rn, #pD .hd .body > * { border-top: 1px solid var(--grid); min-height: 34px; }
+#pD .hd .body > div { display: flex; align-items: center; justify-content: center; background: #f0f0f0;
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+#pD .hd .body > div.ckh { background: #fff; cursor: pointer; user-select: none; }
+#pD .hd .body > div.ckh:active { background: #eee; }
+#pD .list { counter-reset: rowno var(--start, 0); }
+#pD .list .row { counter-increment: rowno; }
+#pD .list .rn::before { content: counter(rowno); }
+#pD .row input { width: 100%; height: 100%; min-height: 26px; border: none; background: transparent;
+    font: inherit; font-size: 12px; color: var(--ink); padding: 0 4px; border-radius: 0; outline: none;
+    pointer-events: none; }
+#pD .row input:focus { pointer-events: auto; background: #fff8e6; }
+#pD .ck { display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; font-weight: normal; color: #1a8a3a;
+    cursor: pointer; user-select: none; }
+#pD .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+#pD .body { grid-template-columns: minmax(0, 1fr) 56px; }
+#pD .row { grid-template-columns: 30px minmax(0, 1fr); }
+#pD .row input { font-size: 13px; }
+#pD .ck { font-size: 13px; }
+</style>
 </head>
 <body>
 <div id="pager">
@@ -315,6 +353,13 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   </div>
 </main>
   </section>
+  <section class="page" id="pD">
+<main class="sheet">
+  <div class="ttl">随身物品带走</div>
+  <div class="row hd"><div class="rn"></div><div class="body"><div>项目</div><div class="ckh">确认</div></div></div>
+  <div class="list" id="d-list"></div>
+</main>
+  </section>
 </div>
 
 <div id="pgbar">
@@ -323,6 +368,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     <button type="button" class="tab" data-i="0">倒数日</button>
     <button type="button" class="tab" data-i="1">库存</button>
     <button type="button" class="tab" data-i="2">清单</button>
+    <button type="button" class="tab" data-i="3">携带品</button>
   </span>
   <button type="button" id="pgNext" aria-label="下一页">›</button>
 </div>
@@ -1594,6 +1640,52 @@ function copyToClipboard(text, btn) {
     } else ask();
   };
   window.__bkC = { build: build, parse: parse };
+  window.__enableDrag = enableDrag;
+})();
+</script>
+<script>
+/* ===== 第 4 页：随身物品带走 ===== */
+(function () {
+  var KEY = "carry-v1", N = 20;
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  var data = [], src = (saved && saved.l) || [];
+  for (var i = 0; i < N; i++) { var o = src[i] || {}; data.push({ t: o.t || "", c: !!o.c }); }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ l: data.map(function (r) { return { t: r.t, c: r.c }; }) })); } catch (e) {}
+  }
+  var box = document.getElementById("d-list");
+  data.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "row"; row._r = r;
+    var rn = document.createElement("div"); rn.className = "rn";
+    var t = document.createElement("input");
+    t.type = "text"; t.maxLength = 40; t.autocomplete = "off"; t.value = r.t;
+    t.addEventListener("input", function () { r.t = t.value; save(); });
+    t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
+    var tw = document.createElement("div"); tw.appendChild(t);
+    tw.onclick = function (e) { if (e.target !== t) t.focus(); };
+    var ck = document.createElement("div");
+    ck.className = "ck"; ck.textContent = r.c ? "✔" : "";
+    ck.onclick = function () { r.c = !r.c; ck.textContent = r.c ? "✔" : ""; save(); };
+    var body = document.createElement("div");
+    body.className = "body"; body.appendChild(tw); body.appendChild(ck);
+    row._body = body; row._t = t; row._ck = ck;
+    row.appendChild(rn); row.appendChild(body);
+    box.appendChild(row);
+  });
+  window.__enableDrag(box, function (order) {
+    if (order.some(function (r, i) { return r !== data[i]; })) { data = order; save(); }
+  });
+
+  // 点「确认」标题：清空这一栏所有 ✔（项目文字不动）
+  document.querySelector("#pD .ckh").onclick = function () {
+    var rows = [].slice.call(box.children);
+    if (!rows.some(function (el) { return el._r.c; })) return;
+    if (!confirm("清空这一栏所有的 ✔？（项目文字不会动）")) return;
+    rows.forEach(function (el) { el._r.c = false; el._ck.textContent = ""; });
+    save();
+  };
 })();
 </script>
 <script>
@@ -1604,7 +1696,7 @@ function copyToClipboard(text, btn) {
   var prev = document.getElementById("pgPrev");
   var next = document.getElementById("pgNext");
   var bar = document.getElementById("pgbar");
-  var TOTAL = 3, cur = 0, raf = 0;
+  var TOTAL = 4, cur = 0, raf = 0;
   var tabs = document.querySelectorAll("#pgbar .tab");
   [].forEach.call(tabs, function (b) { b.onclick = function () { go(+b.getAttribute("data-i")); }; });
 
@@ -1618,7 +1710,7 @@ function copyToClipboard(text, btn) {
   }
   pager.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
   window.addEventListener("resize", function () { pager.scrollLeft = cur * pager.clientWidth; sync(); });
-  function go(i) { pager.scrollTo({ left: i * pager.clientWidth, behavior: "smooth" }); }
+  function go(i) { pager.scrollTo({ left: i * pager.clientWidth, behavior: "instant" }); }   // 直接跳到那一页，不要滑动动画
   prev.onclick = function () { go(cur - 1); };
   next.onclick = function () { go(cur + 1); };
   sync();
