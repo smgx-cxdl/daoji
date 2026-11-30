@@ -274,30 +274,40 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     cursor: pointer; user-select: none; }
 #pD .body.lift, #pE .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
 /* ===== 规格页 ===== */
-#pF .sheet { max-width: 560px; margin: 16px auto; padding: 16px 12px 24px;
+#pF .sheet { max-width: 560px; margin: 16px auto; padding: 12px 12px 16px;
     background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
-#pF .sbar { display: flex; align-items: center; gap: 8px; margin: 4px 0 18px; }
+#pF .sbar { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; }
 #pF .sbar input { width: 180px; max-width: 60%; height: 30px; border: 1px solid var(--ink); background: #fff;
     font: inherit; font-size: 14px; color: var(--ink); padding: 0 6px; border-radius: 0; outline: none; }
 #pF .sbar input:focus { background: #fff8e6; }
 #pF .sbtn { width: 30px; height: 30px; padding: 0; border: none; background: transparent; cursor: pointer;
     display: flex; align-items: center; justify-content: center; }
 #pF .sbtn svg { width: 22px; height: 22px; display: block; }
-#pF .row { display: grid; grid-template-columns: 38px minmax(0, 1fr); -webkit-touch-callout: none;
+#pF .row { display: grid; grid-template-columns: 34px minmax(0, 1fr); -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; }
-#pF .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#pF .body > *, #pF .rn { min-height: 32px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
+#pF .body { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 1.3fr); }
+#pF .body > *, #pF .rn { min-height: 26px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
 #pF .rn { border-left: 1px solid var(--grid); display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 12px; user-select: none; background: #f0f0f0; }
-#pF .hd .rn, #pF .hd .body > * { border-top: 1px solid var(--grid); min-height: 38px; }
-#pF .hd .rn { color: var(--ink); font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 13px; }
-#pF .hd .body > div { display: flex; align-items: center; padding: 0 8px; background: #f0f0f0;
-    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 14px; }
-#pF .row input { width: 100%; height: 100%; min-height: 32px; border: none; background: transparent;
-    font: inherit; font-size: 14px; color: var(--ink); padding: 0 6px; border-radius: 0; outline: none;
+    color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
+#pF .list .rn { cursor: pointer; }
+#pF .hd .rn, #pF .hd .body > * { border-top: 1px solid var(--grid); min-height: 34px; }
+#pF .hd .rn { color: var(--ink); font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+#pF .hd .body > div { display: flex; align-items: center; padding: 0 4px; background: #f0f0f0;
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+#pF .row input { width: 100%; height: 100%; min-height: 26px; border: none; background: transparent;
+    font: inherit; font-size: 13px; color: var(--ink); padding: 0 4px; border-radius: 0; outline: none;
     pointer-events: none; }
 #pF .row input:focus { pointer-events: auto; background: #fff8e6; }
 #pF .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+#pF .mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.4); z-index: 10;
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 28vh; }
+#pF .mask[hidden] { display: none; }
+#pF .dlg { background: #fff; width: 280px; max-width: 86%; padding: 20px 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,.25); }
+#pF .dlg-t { font-size: 16px; line-height: 1.5; text-align: center; margin-bottom: 18px; word-break: break-all; }
+#pF .dlg-b { display: flex; gap: 10px; justify-content: center; }
+#pF .dlg-b button { font: inherit; font-size: 15px; padding: 8px 22px; border: 1px solid var(--ink);
+    background: #fff; color: var(--ink); cursor: pointer; border-radius: 0; }
+#pF .dlg-b .danger { background: var(--red); border-color: var(--red); color: #fff; }
 </style>
 </head>
 <body>
@@ -389,6 +399,16 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   <div class="row hd"><div class="rn">序号</div><div class="body"><div>名称</div><div>品牌</div><div>规格</div></div></div>
   <div class="list" id="f-list"></div>
 </main>
+
+<div class="mask" id="f-mask" hidden>
+  <div class="dlg">
+    <div class="dlg-t" id="f-dlgT"></div>
+    <div class="dlg-b">
+      <button type="button" id="f-dlgNo">取消</button>
+      <button type="button" id="f-dlgYes" class="danger">清空</button>
+    </div>
+  </div>
+</div>
     </section>
     <section class="page" id="pC">
 <main class="sheet">
@@ -1750,15 +1770,15 @@ function copyToClipboard(text, btn) {
 })();
 </script>
 <script>
-/* ===== 第 4 页：随身物品带走 & 第 5 页：寄居（同格式）===== */
-/* ===== 规格页：名称/品牌/规格，搜索框实时筛选，长按拖动换顺序 ===== */
+/* ===== 规格页：名称/品牌/规格，搜索框实时筛选，长按拖动换顺序，点击序号清空此行 ===== */
 (function () {
-  var KEY = "spec-v1", N = 15;
+  var KEY = "spec-v1", N = 20;
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   var src = (saved && saved.l) || [], data = [];
   for (var i = 0; i < N; i++) { var o = src[i] || {}; data.push({ n: o.n || "", b: o.b || "", s: o.s || "" }); }
   var box = document.getElementById("f-list"), q = document.getElementById("f-q");
+  var mask = document.getElementById("f-mask"), pending = null;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ l: data.map(function (r) { return { n: r.n, b: r.b, s: r.s }; }) })); } catch (e) {}
   }
@@ -1770,19 +1790,44 @@ function copyToClipboard(text, btn) {
       el.style.display = hit ? "" : "none";
     });
   }
+  function askClear(row) {
+    var r = row._r;
+    if (!r.n && !r.b && !r.s) return;
+    pending = row;
+    var idx = [].indexOf.call(box.children, row);
+    var nm = r.n ? "「" + (r.n.length > 12 ? r.n.slice(0, 12) + "…" : r.n) + "」" : "";
+    document.getElementById("f-dlgT").textContent = "是否清空第 " + (idx + 1) + " 行" + nm + "？";
+    mask.hidden = false;
+  }
+  function closeAsk() { mask.hidden = true; pending = null; }
+  document.getElementById("f-dlgNo").onclick = closeAsk;
+  mask.onclick = function (e) { if (e.target === mask) closeAsk(); };
+  document.getElementById("f-dlgYes").onclick = function () {
+    var row = pending;
+    if (row) {
+      var r = row._r;
+      r.n = ""; r.b = ""; r.s = "";
+      row._ins.n.value = ""; row._ins.b.value = ""; row._ins.s.value = "";
+      save();
+      filter();
+    }
+    closeAsk();
+  };
   function cell(row, r, key) {
     var t = document.createElement("input");
     t.type = "text"; t.maxLength = 40; t.autocomplete = "off"; t.value = r[key];
     t.addEventListener("input", function () { r[key] = t.value; save(); filter(); });
     t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
+    row._ins[key] = t;
     var w = document.createElement("div"); w.appendChild(t);
     w.onclick = function (e) { if (e.target !== t) t.focus(); };
     return w;
   }
   data.forEach(function (r) {
     var row = document.createElement("div");
-    row.className = "row"; row._r = r;
+    row.className = "row"; row._r = r; row._ins = {};
     var rn = document.createElement("div"); rn.className = "rn"; row._rn = rn;
+    rn.onclick = function () { askClear(row); };
     var body = document.createElement("div"); body.className = "body";
     body.appendChild(cell(row, r, "n")); body.appendChild(cell(row, r, "b")); body.appendChild(cell(row, r, "s"));
     row._body = body;
@@ -1877,9 +1922,9 @@ function copyToClipboard(text, btn) {
 })();
 </script>
 <script>
-/* ===== 全部备份 / 全部恢复：把 5 页的内容一次导出成一段文字，换手机时一次导回来 ===== */
+/* ===== 全部备份 / 全部恢复：把 6 页的内容一次导出成一段文字，换手机时一次导回来 ===== */
 (function () {
-  var KEYS = ["tracker-v1", "stock-v1", "spec-v1", "lists-v1", "carry-v1", "jiju-v1"];     // 第1页(余天) 第2页(存量) 第3页(外出) 第4页(随身物) 第5页(寄居)
+  var KEYS = ["tracker-v1", "stock-v1", "spec-v1", "lists-v1", "carry-v1", "jiju-v1"];
   var HEAD = "全部备份V1";
   function build() {
     var d = {}, n = new Date();
