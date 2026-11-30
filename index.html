@@ -388,7 +388,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     <section class="page" id="pE">
 <main class="sheet">
   <div class="sticky-hd">
-    <div class="loc"><span>地点：</span><input type="text" id="e-loc" maxlength="30" autocomplete="off"></div>
+    <div class="loc"><span>寄居地：</span><input type="text" id="e-loc" maxlength="30" autocomplete="off"></div>
     <div class="ttl">寄居<span id="e-flag"></span></div>
     <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
   </div>
@@ -1868,21 +1868,81 @@ function copyToClipboard(text, btn) {
   }
   pager.addEventListener("scroll", function () { userMoved = true; if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
   window.addEventListener("resize", function () { pager.scrollLeft = cur * pager.clientWidth; sync(); });
-  function go(i) { pager.scrollTo({ left: i * pager.clientWidth, behavior: "instant" }); }   // 直接跳到那一页，不要滑动动画
+  function isInput(el) { return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"); }
+  function go(i) {
+    if (isInput(document.activeElement)) { try { document.activeElement.blur(); } catch (e) {} }
+    pager.scrollTo({ left: i * pager.clientWidth, behavior: "instant" });
+  }   // 直接跳到那一页，不要滑动动画
   prev.onclick = function () { go(cur - 1); };
   next.onclick = function () { go(cur + 1); };
   restore();
   sync();
   window.addEventListener("load", function () { if (!userMoved) { restore(); sync(); } });   // 页面布局完成后再对一次
 
-  // 键盘弹出（正在输入）时先把页码条收起来，免得挡住输入框
-  var t;
+  // 键盘弹出（正在输入）时先把页码条收起来，键盘收起后自动恢复并重置页面滚动偏移
+  var vv = window.visualViewport;
+  var mayHaveKB = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || ("ontouchstart" in window);
+  function getW() { return vv ? vv.width : window.innerWidth; }
+  function getH() { return vv ? vv.height : window.innerHeight; }
+  var baseW = getW(), baseH = Math.max(getH(), window.innerHeight), outTimer = 0, kbTimer = 0, rsTimer = 0;
+
+  function resetScroll() {
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+    if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+    if (document.body.scrollTop) document.body.scrollTop = 0;
+  }
+  function showBar() {
+    bar.classList.remove("hide");
+    resetScroll();
+    clearTimeout(rsTimer);
+    rsTimer = setTimeout(resetScroll, 150);
+  }
+  function hideBar() {
+    bar.classList.add("hide");
+  }
+  function onViewportChange() {
+    var cw = getW(), ch = getH();
+    if (Math.abs(cw - baseW) > 10) {
+      baseW = cw;
+      baseH = Math.max(ch, window.innerHeight);
+    } else if (!mayHaveKB && !isInput(document.activeElement)) {
+      baseH = ch;
+    } else if (ch > baseH) {
+      baseH = ch;
+    }
+    if (ch < baseH - 120 && isInput(document.activeElement)) {
+      clearTimeout(outTimer); clearTimeout(kbTimer);
+      hideBar();
+    } else if (ch >= baseH - 110) {
+      clearTimeout(kbTimer);
+      showBar();
+    }
+  }
+
   document.addEventListener("focusin", function (e) {
-    if (e.target && e.target.tagName === "INPUT") { clearTimeout(t); bar.classList.add("hide"); }
+    if (isInput(e.target)) {
+      clearTimeout(outTimer); clearTimeout(kbTimer);
+      if (mayHaveKB) {
+        hideBar();
+        kbTimer = setTimeout(function () {
+          if (getH() >= baseH - 110) showBar();
+        }, 500);
+      }
+    }
   });
   document.addEventListener("focusout", function () {
-    clearTimeout(t); t = setTimeout(function () { bar.classList.remove("hide"); }, 150);
+    clearTimeout(outTimer); clearTimeout(kbTimer);
+    outTimer = setTimeout(function () {
+      if (!isInput(document.activeElement)) showBar();
+    }, 150);
   });
+  if (vv) {
+    vv.addEventListener("resize", onViewportChange);
+    vv.addEventListener("scroll", function () {
+      if (!bar.classList.contains("hide") && getH() >= baseH - 110) resetScroll();
+    });
+  }
+  window.addEventListener("resize", onViewportChange);
 })();
 </script>
 </body>
