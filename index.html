@@ -400,10 +400,10 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   <div id="pgbar">
     <button type="button" id="pgPrev" aria-label="上一页">‹</button>
     <span id="pgtxt">
-      <button type="button" class="tab" data-i="0">倒数日</button>
-      <button type="button" class="tab" data-i="1">库存</button>
-      <button type="button" class="tab" data-i="2">清单</button>
-      <button type="button" class="tab" data-i="3">携带品</button>
+      <button type="button" class="tab" data-i="0">余天</button>
+      <button type="button" class="tab" data-i="1">存量</button>
+      <button type="button" class="tab" data-i="2">外出</button>
+      <button type="button" class="tab" data-i="3">随身物</button>
       <button type="button" class="tab" data-i="4">寄居</button>
     </span>
     <button type="button" id="pgNext" aria-label="下一页">›</button>
@@ -1793,7 +1793,7 @@ function copyToClipboard(text, btn) {
 <script>
 /* ===== 全部备份 / 全部恢复：把 5 页的内容一次导出成一段文字，换手机时一次导回来 ===== */
 (function () {
-  var KEYS = ["tracker-v1", "stock-v1", "lists-v1", "carry-v1", "jiju-v1"];     // 第1页(倒数日) 第2页(库存) 第3页(清单) 第4页(携带品) 第5页(寄居)
+  var KEYS = ["tracker-v1", "stock-v1", "lists-v1", "carry-v1", "jiju-v1"];     // 第1页(余天) 第2页(存量) 第3页(外出) 第4页(随身物) 第5页(寄居)
   var HEAD = "全部备份V1";
   function build() {
     var d = {}, n = new Date();
