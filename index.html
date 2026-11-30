@@ -192,8 +192,10 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pC .cpbtn { font: inherit; font-size: 12px; line-height: 1.2; padding: 5px 11px; border: 1px solid var(--ink);
     background: #fff; color: var(--ink); border-radius: 0; cursor: pointer; min-width: 74px; }
 #pC .cpbtn:active { background: #eee; }
-#pC .ttl { background: #f0f0f0; border: 1px solid var(--grid); text-align: center; padding: 9px 0;
+#pC .ttl { position: relative; background: #f0f0f0; border: 1px solid var(--grid); text-align: center; padding: 9px 0;
     font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
+#pC .c-flag { position: absolute; right: 13px; top: 50%; margin-top: -9px; width: 18px; height: 18px; pointer-events: none; }
+#pC .c-flag svg { display: block; width: 18px; height: 18px; }
 #pC .row { display: grid; grid-template-columns: 24px minmax(0, 1fr); -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; }
 #pC .body { display: grid; grid-template-columns: minmax(0, 1fr) 46px; }
@@ -355,7 +357,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   <div class="cprow"><button type="button" class="cpbtn" id="c-ex">导出</button><button type="button" class="cpbtn" id="c-im">导入</button></div>
   <div class="cols">
     <div class="col">
-      <div class="ttl">外出物品清单</div>
+      <div class="ttl">外出物品清单<span class="c-flag" id="c-flag0"></span></div>
       <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
       <div class="list" id="c-list0"></div>
     </div>
@@ -363,7 +365,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
       <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
       <div class="list" id="c-list1" style="--start:20"></div>
       <div class="gap"></div>
-      <div class="ttl">临时用品清单</div>
+      <div class="ttl">临时用品清单<span class="c-flag" id="c-flag1"></span></div>
       <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
       <div class="list" id="c-list2"></div>
     </div>
@@ -1439,6 +1441,9 @@ function copyToClipboard(text, btn) {
 /* ===== 第 3 页：物品清单（点确认格出现 ✔，再点消失；长按拖动换顺序）===== */
 (function () {
   var KEY = "lists-v1", SIZES = [20, 5, 14];     // 左栏 1-20；右栏上 21-25；右栏下 临时用品 1-14
+  var SECS = [{ name: "外出物品清单", ks: [0, 1] }, { name: "临时用品清单", ks: [2] }];
+  var flags = [document.getElementById("c-flag0"), document.getElementById("c-flag1")];
+  var GREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#3bb54a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5L9.5 18.5L20.5 6"/></svg>';
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   var srcs = [[], [], []];
@@ -1455,9 +1460,24 @@ function copyToClipboard(text, btn) {
     for (var i = 0; i < n; i++) { var o = src[i] || {}; arr.push({ t: o.t || "", c: !!o.c }); }
     data.push(arr);
   });
+  // 对应清单内有填写的项目全部打 ✔ 后，在标题右侧（确认上方）显示绿色打勾
+  function refresh() {
+    SECS.forEach(function (sec, idx) {
+      var any = false, missing = false;
+      sec.ks.forEach(function (k) {
+        data[k].forEach(function (r) {
+          if (!r.t.trim()) return;
+          any = true;
+          if (!r.c) missing = true;
+        });
+      });
+      flags[idx].innerHTML = (any && !missing) ? GREEN : "";
+    });
+  }
   function save() {
     var out = data.map(function (arr) { return arr.map(function (r) { return { t: r.t, c: r.c }; }); });
     try { localStorage.setItem(KEY, JSON.stringify({ v: 2, l: out })); } catch (e) {}
+    refresh();
   }
 
   function enableDrag(box, onDrop) {
@@ -1581,6 +1601,7 @@ function copyToClipboard(text, btn) {
       if (order.some(function (r, i) { return r !== data[k][i]; })) { data[k] = order; save(); }
     });
   });
+  refresh();
 
   // ===== 本页单独导出 / 导入（和另两页互不相干）=====
   var boxes = SIZES.map(function (n, k) { return document.getElementById("c-list" + k); });
@@ -1589,7 +1610,6 @@ function copyToClipboard(text, btn) {
     ks.forEach(function (k) { [].forEach.call(boxes[k].children, function (el) { out.push(el); }); });
     return out;
   }
-  var SECS = [{ name: "外出物品清单", ks: [0, 1] }, { name: "临时用品清单", ks: [2] }];
   function build() {
     var out = ["物品清单"];
     SECS.forEach(function (sec) {
