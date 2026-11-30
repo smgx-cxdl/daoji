@@ -285,7 +285,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pF .sbtn svg { width: 22px; height: 22px; display: block; }
 #pF .row { display: grid; grid-template-columns: 34px minmax(0, 1fr); -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; }
-#pF .body { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 1.3fr); }
+#pF .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #pF .body > *, #pF .rn { min-height: 26px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
 #pF .rn { border-left: 1px solid var(--grid); display: flex; align-items: center; justify-content: center;
     color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
