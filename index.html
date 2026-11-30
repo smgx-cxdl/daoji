@@ -82,7 +82,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pA .hd .rn,
 #pA .hd .body > * { border-top: 1px solid var(--grid); min-height: 40px; }
 #pA .hd .body > div { display: flex; align-items: center; padding: 0 6px; white-space: nowrap;
-    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 14px; }
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 16px; }
 #pA .hd .body > div:nth-child(2),
 #pA .hd .body > div:nth-child(3),
 #pA .hd .body > div:nth-child(4),
@@ -116,7 +116,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     color: var(--muted); font-size: 10px; user-select: none; }
 #pA .mhd .m-no, #pA .mhd .m-body > * { border-top: 1px solid var(--grid); }
 #pA .mhd .m-body > div { display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: bold; padding: 0 2px; white-space: nowrap; }
+    font-size: 14px; font-weight: bold; padding: 0 2px; white-space: nowrap; }
 #pA .mhd .m-body > div.l { justify-content: flex-start; padding-left: 5px; }
 /* 序号由位置自动编号：固定不动，内容拖到哪个位置就是哪个序号 */
 #pA #a-mini { counter-reset: mno; }
@@ -151,16 +151,16 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 /* 每行 = 固定的序号列 + 可拖动的内容部分(.body)，和第 1 页一样 */
 #pB .row { display: grid; grid-template-columns: 26px minmax(0, 1fr); -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; }
-#pB .body { display: grid; grid-template-columns: minmax(0, 1fr) 52px 50px 40px 40px 58px; }
+#pB .body { display: grid; grid-template-columns: minmax(0, 1fr) 56px 54px 34px 34px 70px; }
 #pB .body > *, #pB .rn { min-height: 36px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
 #pB .rn { border-left: 1px solid var(--grid); display: flex; align-items: center; justify-content: center;
     color: var(--muted); font-size: 12px; user-select: none; }
 #pB .hd .rn, #pB .hd .body > * { border-top: 1px solid var(--grid); min-height: 40px; }
 #pB .hd .body > div { display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: bold; white-space: nowrap; padding: 0 1px; }
+    font-size: 17px; font-weight: bold; white-space: nowrap; padding: 0 1px; }
 #pB .hd .body > div small { font-size: 10px; font-weight: normal; margin-left: 1px; }
 #pB .hd .body > div.l { justify-content: flex-start; padding-left: 8px; }
-#pB .hd .body > div.sg { font-size: 18px; }
+#pB .hd .body > div.sg { font-size: 19px; }
 /* 序号由位置自动编号：固定不动，内容拖到哪个位置就是哪个序号 */
 #pB #b-rows { counter-reset: rowno; }
 #pB #b-rows .row { counter-increment: rowno; }
@@ -216,7 +216,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
 #pC .hd .rn, #pC .hd .body > * { border-top: 1px solid var(--grid); min-height: 34px; }
 #pC .hd .body > div { display: flex; align-items: center; justify-content: center; background: #f0f0f0;
-    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 14px; }
 #pC .hd .body > div.ckh { background: #fff; cursor: pointer; user-select: none; }
 #pC .hd .body > div.ckh:active { background: #eee; }
 #pC .hd .body > div.txh { background: #fff; cursor: pointer; user-select: none; }
@@ -247,7 +247,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 }
 #pD .loc input:focus, #pE .loc input:focus { background: #fff8e6; border-bottom-color: var(--ink); }
 #pD .ttl, #pE .ttl { position: relative; background: #f0f0f0; border: 1px solid var(--grid); text-align: center; padding: 9px 0;
-    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 16px; }
 #pD #d-flag, #pE #e-flag { position: absolute; right: 12px; top: 50%; margin-top: -11px; width: 22px; height: 22px; pointer-events: none; }
 #pD #d-flag svg, #pE #e-flag svg { display: block; width: 22px; height: 22px; }
 #pD .row, #pE .row { display: grid; grid-template-columns: 30px minmax(0, 1fr); -webkit-touch-callout: none;
@@ -258,7 +258,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
 #pD .hd .rn, #pD .hd .body > *, #pE .hd .rn, #pE .hd .body > * { border-top: 1px solid var(--grid); min-height: 34px; }
 #pD .hd .body > div, #pE .hd .body > div { display: flex; align-items: center; justify-content: center; background: #f0f0f0;
-    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
 #pD .hd .body > div.ckh, #pE .hd .body > div.ckh { background: #fff; cursor: pointer; user-select: none; }
 #pD .hd .body > div.ckh:active, #pE .hd .body > div.ckh:active { background: #eee; }
 #pD .hd .body > div.txh, #pE .hd .body > div.txh { background: #fff; cursor: pointer; user-select: none; }
@@ -283,7 +283,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pF .sbtn { width: 30px; height: 30px; padding: 0; border: none; background: transparent; cursor: pointer;
     display: flex; align-items: center; justify-content: center; }
 #pF .sbtn svg { width: 22px; height: 22px; display: block; }
-#pF .row { display: grid; grid-template-columns: 34px minmax(0, 1fr); -webkit-touch-callout: none;
+#pF .row { display: grid; grid-template-columns: 36px minmax(0, 1fr); -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; }
 #pF .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #pF .body > *, #pF .rn { min-height: 26px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
@@ -291,9 +291,9 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     color: var(--muted); font-size: 10px; user-select: none; background: #f0f0f0; }
 #pF .list .rn { cursor: pointer; }
 #pF .hd .rn, #pF .hd .body > * { border-top: 1px solid var(--grid); min-height: 34px; }
-#pF .hd .rn { color: var(--ink); font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+#pF .hd .rn { color: var(--ink); font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
 #pF .hd .body > div { display: flex; align-items: center; padding: 0 4px; background: #f0f0f0;
-    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 12px; }
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 15px; }
 #pF .row input { width: 100%; height: 100%; min-height: 26px; border: none; background: transparent;
     font: inherit; font-size: 13px; color: var(--ink); padding: 0 4px; border-radius: 0; outline: none;
     pointer-events: none; }
