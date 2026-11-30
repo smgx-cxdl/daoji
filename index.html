@@ -26,13 +26,14 @@
 
   /* 底部页码 */
   #pgbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; height: 42px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 6px 0 calc(14px + env(safe-area-inset-bottom, 0px));
     display: flex; align-items: center; justify-content: center; gap: 14px;
     background: #fff; border-top: 1px solid var(--grid); font-size: 14px; color: #444;
   }
   #pgbar.hide { display: none; }
   #pgbar button {
-    font: inherit; font-size: 20px; line-height: 1; width: 44px; height: 34px; padding: 0;
+    font: inherit; font-size: 20px; line-height: 1; width: 44px; height: 30px; padding: 0;
     border: none; background: transparent; color: var(--ink); cursor: pointer;
   }
   #pgbar button:disabled { color: #ccc; cursor: default; }
@@ -219,8 +220,17 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 </style>
 <style>
 /* ===== 第 4 页：随身物品带走===== */
-#pD .sheet { max-width: 560px; margin: 12px auto; padding: 10px 8px 14px;
-    background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+#pD .sheet { max-width: 560px; margin: 16px auto; padding: 20px 35px 16px;
+    background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }   /* 整体下移并两侧留白 */
+#pD .loc { display: flex; align-items: center; margin: 2px 0 14px; font-size: 16px; font-weight: bold; }
+#pD .loc span { flex: 0 0 auto; white-space: nowrap; }
+#pD .loc input {
+    flex: 1 1 auto; min-width: 0; height: 28px;
+    border: none; border-bottom: 1px solid var(--grid); background: transparent;
+    font: inherit; font-size: 16px; font-weight: normal; color: var(--ink);
+    padding: 0 4px; border-radius: 0; outline: none;
+}
+#pD .loc input:focus { background: #fff8e6; border-bottom-color: var(--ink); }
 #pD .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
 #pD .gap { height: 12px; }
 #pD .cprow { margin: 0 0 8px; }
@@ -250,7 +260,6 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pD .ck { display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; font-weight: normal; color: #1a8a3a;
     cursor: pointer; user-select: none; }
 #pD .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
-#pD .sheet { padding-left: 35px; padding-right: 35px; }   /* 两侧往中间收，留出空白 */
 #pD .ttl { position: relative; }
 #pD #d-flag { position: absolute; right: 12px; top: 50%; margin-top: -11px; width: 22px; height: 22px; pointer-events: none; }
 #pD #d-flag svg { display: block; width: 22px; height: 22px; }
@@ -363,6 +372,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
   </section>
   <section class="page" id="pD">
 <main class="sheet">
+  <div class="loc"><span>地点：</span><input type="text" id="d-loc" maxlength="30" autocomplete="off"></div>
   <div class="ttl">随身物品带走<span id="d-flag"></span></div>
   <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
   <div class="list" id="d-list"></div>
@@ -1671,6 +1681,8 @@ function copyToClipboard(text, btn) {
   for (var i = 0; i < N; i++) { var o = src[i] || {}; data.push({ t: o.t || "", c: !!o.c }); }
   var box = document.getElementById("d-list");
   var flag = document.getElementById("d-flag");
+  var locEl = document.getElementById("d-loc");
+  locEl.value = (saved && saved.loc) || "";
   var RED = '<svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="3" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg>';
   var GREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#3bb54a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5L9.5 18.5L20.5 6"/></svg>';
   // 标题右侧：有写了项目却没打 ✔ 的 → 红叉；写了的全部打 ✔ → 绿勾；一项都没写 → 什么都不显示
@@ -1684,9 +1696,11 @@ function copyToClipboard(text, btn) {
     flag.innerHTML = !any ? "" : (missing ? RED : GREEN);
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ l: data.map(function (r) { return { t: r.t, c: r.c }; }) })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ loc: locEl.value, l: data.map(function (r) { return { t: r.t, c: r.c }; }) })); } catch (e) {}
     refresh();
   }
+  locEl.addEventListener("input", save);
+  locEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); locEl.blur(); } });
   data.forEach(function (r) {
     var row = document.createElement("div");
     row.className = "row"; row._r = r;
