@@ -51,7 +51,7 @@
   #pgbar button:disabled { color: #ccc; cursor: default; }
   #pgtxt { display: flex; gap: 4px; align-items: center; }
   #pgbar button.tab { font-size: 13px; width: auto; min-width: 0; height: 30px; padding: 0 7px;
-    border: 1px solid var(--grid); color: #666; white-space: nowrap; }
+    border: 1px solid var(--grid); color: #666; white-space: nowrap; padding: 0 5px; }
   #pgbar button.tab.on { border-color: var(--ink); color: var(--ink); font-weight: bold; background: #f0f0f0; }
 
   /* 右上角「复制文字」按钮（两页共用） */
@@ -273,6 +273,31 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pD .ck, #pE .ck { display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; font-weight: normal; color: #1a8a3a;
     cursor: pointer; user-select: none; }
 #pD .body.lift, #pE .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+/* ===== 规格页 ===== */
+#pF .sheet { max-width: 560px; margin: 16px auto; padding: 16px 12px 24px;
+    background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+#pF .sbar { display: flex; align-items: center; gap: 8px; margin: 4px 0 18px; }
+#pF .sbar input { width: 180px; max-width: 60%; height: 30px; border: 1px solid var(--ink); background: #fff;
+    font: inherit; font-size: 14px; color: var(--ink); padding: 0 6px; border-radius: 0; outline: none; }
+#pF .sbar input:focus { background: #fff8e6; }
+#pF .sbtn { width: 30px; height: 30px; padding: 0; border: none; background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; }
+#pF .sbtn svg { width: 22px; height: 22px; display: block; }
+#pF .row { display: grid; grid-template-columns: 38px minmax(0, 1fr); -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; }
+#pF .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#pF .body > *, #pF .rn { min-height: 32px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
+#pF .rn { border-left: 1px solid var(--grid); display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 12px; user-select: none; background: #f0f0f0; }
+#pF .hd .rn, #pF .hd .body > * { border-top: 1px solid var(--grid); min-height: 38px; }
+#pF .hd .rn { color: var(--ink); font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 13px; }
+#pF .hd .body > div { display: flex; align-items: center; padding: 0 8px; background: #f0f0f0;
+    font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 14px; }
+#pF .row input { width: 100%; height: 100%; min-height: 32px; border: none; background: transparent;
+    font: inherit; font-size: 14px; color: var(--ink); padding: 0 6px; border-radius: 0; outline: none;
+    pointer-events: none; }
+#pF .row input:focus { pointer-events: auto; background: #fff8e6; }
+#pF .body.lift { position: relative; z-index: 3; background: #fffbe8; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
 </style>
 </head>
 <body>
@@ -355,6 +380,16 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 
 
     </section>
+    <section class="page" id="pF">
+<main class="sheet">
+  <div class="sbar">
+    <input type="text" id="f-q" autocomplete="off" aria-label="搜索">
+    <button type="button" class="sbtn" id="f-go" aria-label="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="#2a6fb0" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#dff0ff"/><path d="M15 15L21 21" stroke="#555" stroke-width="3"/></svg></button>
+  </div>
+  <div class="row hd"><div class="rn">序号</div><div class="body"><div>名称</div><div>品牌</div><div>规格</div></div></div>
+  <div class="list" id="f-list"></div>
+</main>
+    </section>
     <section class="page" id="pC">
 <main class="sheet">
   <div class="cprow"><button type="button" class="cpbtn" id="c-ex">导出</button><button type="button" class="cpbtn" id="c-im">导入</button></div>
@@ -402,9 +437,10 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     <span id="pgtxt">
       <button type="button" class="tab" data-i="0">余天</button>
       <button type="button" class="tab" data-i="1">存量</button>
-      <button type="button" class="tab" data-i="2">外出</button>
-      <button type="button" class="tab" data-i="3">随身物</button>
-      <button type="button" class="tab" data-i="4">寄居</button>
+      <button type="button" class="tab" data-i="2">规格</button>
+      <button type="button" class="tab" data-i="3">外出</button>
+      <button type="button" class="tab" data-i="4">随身物</button>
+      <button type="button" class="tab" data-i="5">寄居</button>
     </span>
     <button type="button" id="pgNext" aria-label="下一页">›</button>
   </div>
@@ -1715,6 +1751,56 @@ function copyToClipboard(text, btn) {
 </script>
 <script>
 /* ===== 第 4 页：随身物品带走 & 第 5 页：寄居（同格式）===== */
+/* ===== 规格页：名称/品牌/规格，搜索框实时筛选，长按拖动换顺序 ===== */
+(function () {
+  var KEY = "spec-v1", N = 15;
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  var src = (saved && saved.l) || [], data = [];
+  for (var i = 0; i < N; i++) { var o = src[i] || {}; data.push({ n: o.n || "", b: o.b || "", s: o.s || "" }); }
+  var box = document.getElementById("f-list"), q = document.getElementById("f-q");
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ l: data.map(function (r) { return { n: r.n, b: r.b, s: r.s }; }) })); } catch (e) {}
+  }
+  function nums() { [].forEach.call(box.children, function (el, i) { el._rn.textContent = i + 1; }); }
+  function filter() {
+    var k = q.value.trim().toLowerCase();
+    [].forEach.call(box.children, function (el) {
+      var r = el._r, hit = !k || (r.n + " " + r.b + " " + r.s).toLowerCase().indexOf(k) >= 0;
+      el.style.display = hit ? "" : "none";
+    });
+  }
+  function cell(row, r, key) {
+    var t = document.createElement("input");
+    t.type = "text"; t.maxLength = 40; t.autocomplete = "off"; t.value = r[key];
+    t.addEventListener("input", function () { r[key] = t.value; save(); filter(); });
+    t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
+    var w = document.createElement("div"); w.appendChild(t);
+    w.onclick = function (e) { if (e.target !== t) t.focus(); };
+    return w;
+  }
+  data.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "row"; row._r = r;
+    var rn = document.createElement("div"); rn.className = "rn"; row._rn = rn;
+    var body = document.createElement("div"); body.className = "body";
+    body.appendChild(cell(row, r, "n")); body.appendChild(cell(row, r, "b")); body.appendChild(cell(row, r, "s"));
+    row._body = body;
+    row.appendChild(rn); row.appendChild(body);
+    box.appendChild(row);
+  });
+  nums();
+  window.__enableDrag(box, function (order) {
+    if (order.some(function (r, i) { return r !== data[i]; })) { data = order; save(); }
+    nums();
+  });
+  q.addEventListener("input", filter);
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); q.blur(); } });
+  document.getElementById("f-go").onclick = function () { q.focus(); };
+})();
+</script>
+<script>
+/* ===== 第 4 页：随身物品带走 & 第 5 页：寄居（同格式）===== */
 (function () {
   var RED = '<svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="3" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg>';
   var GREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#3bb54a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5L9.5 18.5L20.5 6"/></svg>';
@@ -1793,7 +1879,7 @@ function copyToClipboard(text, btn) {
 <script>
 /* ===== 全部备份 / 全部恢复：把 5 页的内容一次导出成一段文字，换手机时一次导回来 ===== */
 (function () {
-  var KEYS = ["tracker-v1", "stock-v1", "lists-v1", "carry-v1", "jiju-v1"];     // 第1页(余天) 第2页(存量) 第3页(外出) 第4页(随身物) 第5页(寄居)
+  var KEYS = ["tracker-v1", "stock-v1", "spec-v1", "lists-v1", "carry-v1", "jiju-v1"];     // 第1页(余天) 第2页(存量) 第3页(外出) 第4页(随身物) 第5页(寄居)
   var HEAD = "全部备份V1";
   function build() {
     var d = {}, n = new Date();
@@ -1822,7 +1908,7 @@ function copyToClipboard(text, btn) {
   function apply(text, btn) {
     var d = parse(text);
     if (!d) { flash(btn, "内容无效"); alert("粘贴的内容不是「全部备份」导出的文字，请把导出的文字完整复制后再试。"); return; }
-    if (!confirm("恢复会用这段备份覆盖这台设备上 5 页的全部内容，确定吗？")) return;
+    if (!confirm("恢复会用这段备份覆盖这台设备上 6 页的全部内容，确定吗？")) return;
     KEYS.forEach(function (k) {
       try { if (d[k] !== undefined) localStorage.setItem(k, d[k]); else localStorage.removeItem(k); } catch (e) {}
     });
@@ -1850,7 +1936,7 @@ function copyToClipboard(text, btn) {
   var prev = document.getElementById("pgPrev");
   var next = document.getElementById("pgNext");
   var bar = document.getElementById("pgbar");
-  var TOTAL = 5, cur = 0, raf = 0, userMoved = false;
+  var TOTAL = 6, cur = 0, raf = 0, userMoved = false;
   var want = 0;                                   // 上次停留的页（打开时直接回到那一页）
   try { want = Math.max(0, Math.min(TOTAL - 1, parseInt(localStorage.getItem("lastPage"), 10) || 0)); } catch (e) {}
   function restore() { pager.scrollLeft = want * pager.clientWidth; }
