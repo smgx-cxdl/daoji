@@ -246,6 +246,12 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     padding: 0 4px; border-radius: 0; outline: none;
 }
 #pD .loc input:focus, #pE .loc input:focus { background: #fff8e6; border-bottom-color: var(--ink); }
+/* 地点右边的「删除」「清空页面」按钮 */
+#pD .locbtn { flex: 0 0 auto; margin-left: 6px; height: 28px; padding: 0 8px;
+    font: inherit; font-size: 12px; font-weight: normal; color: var(--ink);
+    border: 1px solid var(--ink); background: #fff; border-radius: 0;
+    cursor: pointer; white-space: nowrap; }
+#pD .locbtn:active { background: #eee; }
 #pD .ttl, #pE .ttl { position: relative; background: #f0f0f0; border: 1px solid var(--grid); text-align: center; padding: 9px 0;
     font-family: "Songti TC", "PMingLiU", "SimSun", serif; font-weight: bold; font-size: 16px; }
 #pD #d-flag, #pE #e-flag { position: absolute; right: 12px; top: 50%; margin-top: -11px; width: 22px; height: 22px; pointer-events: none; }
@@ -433,7 +439,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     <section class="page" id="pD">
 <main class="sheet">
   <div class="sticky-hd">
-    <div class="loc"><span>地点：</span><input type="text" id="d-loc" maxlength="30" autocomplete="off"></div>
+    <div class="loc"><span>地点：</span><input type="text" id="d-loc" maxlength="30" autocomplete="off"><button type="button" class="locbtn locdel">删除</button><button type="button" class="locbtn locclr">清空页面</button></div>
     <div class="ttl">随身物品带走<span id="d-flag"></span></div>
     <div class="row hd"><div class="rn"></div><div class="body"><div class="txh">项目</div><div class="ckh">确认</div></div></div>
   </div>
@@ -1913,6 +1919,27 @@ function copyToClipboard(text, btn) {
       if (!rows.some(function (el) { return el._r.c; })) return;
       if (!confirm("清空这一栏所有的 ✔？（项目文字不会动）")) return;
       rows.forEach(function (el) { el._r.c = false; el._ck.textContent = ""; });
+      save();
+    };
+
+    // 地点右边的「删除」：只清空地点输入的文字
+    var delBtn = document.querySelector(pageSel + " .locdel");
+    if (delBtn) delBtn.onclick = function () {
+      if (!locEl.value) return;
+      locEl.value = "";
+      save();
+    };
+    // 地点右边的「清空页面」：地点、所有项目文字、所有 ✔ 一起清掉（先确认）
+    var clrBtn = document.querySelector(pageSel + " .locclr");
+    if (clrBtn) clrBtn.onclick = function () {
+      var rows = [].slice.call(box.children);
+      if (!locEl.value && !rows.some(function (el) { return el._r.t || el._r.c; })) return;
+      if (!confirm("清空本页所有内容？（地点、项目、✔ 全部清掉，不能撤销）")) return;
+      locEl.value = "";
+      rows.forEach(function (el) {
+        el._r.t = ""; el._r.c = false;
+        el._t.value = ""; el._ck.textContent = "";
+      });
       save();
     };
   }
