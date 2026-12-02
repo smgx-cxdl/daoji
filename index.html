@@ -1,10 +1,11 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>倒数日 / 库存</title>
-<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="icon" type="image/png;base64" sizes="192x192" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
   :root { --ink:#222; --grid:#dcdcdc; --muted:#888; --red:#e02020; }
@@ -193,6 +194,22 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 /* 不能点的格子（序号列、列标题）用浅灰填充；能点能输入的保持白色 */
 #pA .rn, #pA .hd .body > div, #pA .m-no, #pA .mhd .m-body > div,
 #pB .rn, #pB .hd .body > div { background: #f0f0f0; }
+/* 存量页：顶部左侧导出/导入 + 右侧 +- 锁格子 */
+#pB .lockbar .rn { border: none; background: transparent; min-height: 32px; }
+#pB .lockbar .body > * { border: none; min-height: 32px; }
+#pB .lockbar .cprow { grid-column: 1 / 4; justify-content: flex-start; align-items: center; margin: 0; padding-bottom: 6px; }
+#pB .lockbar .lk {
+  border-top: 1px solid var(--grid); border-right: 1px solid var(--grid);
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; cursor: pointer; user-select: none;
+}
+#pB .lockbar .lk.first { border-left: 1px solid var(--grid); }
+#pB .lockbar .lk:active { background: #eee; }
+#pB .lockbar .lk.locked { background: #fff3cd; }
+#pB .lockbar .lk.warn { background: #ffe3e3; }
+#pB .hd .body > div.sg { font-size: 18px; background: #fff; cursor: pointer; user-select: none; }
+#pB .hd .body > div.sg:active { background: #eee; }
+#pB .hd .body > div.sg.locked { background: #f0f0f0; color: #b0b0b0; cursor: not-allowed; }
 </style>
 <style>
 /* ===== 第 3 页：物品清单（两栏排版，一屏放下）===== */
@@ -366,7 +383,16 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 
 <main class="sheet">
   <div class="today" id="b-today"></div>
-  <div class="cprow"><button type="button" class="cpbtn exbtn">导出</button><button type="button" class="cpbtn imbtn">导入</button></div>
+
+  <div class="row lockbar">
+    <div class="rn"></div>
+    <div class="body">
+      <div class="cprow"><button type="button" class="cpbtn exbtn">导出</button><button type="button" class="cpbtn imbtn">导入</button></div>
+      <div class="lk first" id="b-lk-plus" title="锁住/打开 + 列">🔓</div>
+      <div class="lk" id="b-lk-minus" title="锁住/打开 - 列">🔓</div>
+      <div class="sp"></div>
+    </div>
+  </div>
 
   <div class="row hd">
     <div class="rn"></div>
@@ -374,8 +400,8 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
       <div class="l">物品</div>
       <div>存量<small>Pcs</small></div>
       <div>日用量</div>
-      <div class="sg">+</div>
-      <div class="sg">-</div>
+      <div class="sg" id="b-sg-plus">+</div>
+      <div class="sg" id="b-sg-minus">-</div>
       <div>可供天数</div>
     </div>
   </div>
@@ -1087,10 +1113,65 @@ function copyToClipboard(text, btn) {
   var rows = [];
   for (var i = 0; i < ROWS; i++) {
     var o = (state.rows && state.rows[i]) || {};
-    rows.push({ name: o.name || "", stock: o.stock || "", use: o.use || "" });
+    rows.push({
+      name: o.name || "",
+      stock: o.stock || "",
+      use: o.use || "",
+      plus: o.plus || "",
+      minus: o.minus || ""
+    });
   }
-  state = { rows: rows, undo: state.undo || null };
+  state = {
+    rows: rows,
+    undo: state.undo || null,
+    lockPlus: !!state.lockPlus,
+    lockMinus: !!state.lockMinus
+  };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // ===== 锁状态：点击锁格切换 锁住(🔒) / 打开(🔓) =====
+  var lkPlus = document.getElementById("b-lk-plus");
+  var lkMinus = document.getElementById("b-lk-minus");
+  var sgPlus = document.getElementById("b-sg-plus");
+  var sgMinus = document.getElementById("b-sg-minus");
+  var skipBlurSign = 0;
+
+  function syncLocks() {
+    lkPlus.textContent = state.lockPlus ? "🔒" : "🔓";
+    lkPlus.classList.toggle("locked", state.lockPlus);
+    sgPlus.classList.toggle("locked", state.lockPlus);
+
+    lkMinus.textContent = state.lockMinus ? "🔒" : "🔓";
+    lkMinus.classList.toggle("locked", state.lockMinus);
+    sgMinus.classList.toggle("locked", state.lockMinus);
+  }
+  syncLocks();
+
+  function markSkipBlur(sign) {
+    skipBlurSign = sign;
+    setTimeout(function () { if (skipBlurSign === sign) skipBlurSign = 0; }, 500);
+  }
+  [lkPlus, sgPlus].forEach(function (el) {
+    el.addEventListener("mousedown", function () { if (!state.lockPlus) markSkipBlur(1); });
+    el.addEventListener("touchstart", function () { if (!state.lockPlus) markSkipBlur(1); }, { passive: true });
+  });
+  [lkMinus, sgMinus].forEach(function (el) {
+    el.addEventListener("mousedown", function () { if (!state.lockMinus) markSkipBlur(-1); });
+    el.addEventListener("touchstart", function () { if (!state.lockMinus) markSkipBlur(-1); }, { passive: true });
+  });
+
+  lkPlus.onclick = function () {
+    skipBlurSign = 0;
+    state.lockPlus = !state.lockPlus;
+    save();
+    syncLocks();
+  };
+  lkMinus.onclick = function () {
+    skipBlurSign = 0;
+    state.lockMinus = !state.lockMinus;
+    save();
+    syncLocks();
+  };
 
   // ===== 可供天数 = 库存 ÷ 日用量（向下取整成整天）=====
   function refresh(el, r) {
@@ -1104,21 +1185,33 @@ function copyToClipboard(text, btn) {
   var box = document.getElementById("b-rows");
   function idxOf(row) { return [].indexOf.call(box.children, row); }
 
-  // ===== 撤销上一次 +/- =====
+  // ===== 撤销上一次 +/-（支持单行与批量）=====
   var undoBtn = document.getElementById("b-undo");
   function showUndo() {
     var u = state.undo;
     if (!u) { undoBtn.hidden = true; return; }
-    undoBtn.textContent = "撤销上次增减（第 " + (u.i + 1) + " 项 " + u.delta + "）";
+    if (u.batch) {
+      if (u.batch.length === 1) {
+        undoBtn.textContent = "撤销上次增减（第 " + (u.batch[0].i + 1) + " 项 " + u.batch[0].delta + "）";
+      } else {
+        undoBtn.textContent = "撤销上次批量" + (u.sign > 0 ? "增加" : "减少") + "（共 " + u.batch.length + " 项）";
+      }
+    } else {
+      undoBtn.textContent = "撤销上次增减（第 " + (u.i + 1) + " 项 " + u.delta + "）";
+    }
     undoBtn.hidden = false;
   }
   undoBtn.onclick = function () {
     var u = state.undo;
     if (!u) return;
-    var row = box.children[u.i], r = state.rows[u.i];
-    r.stock = u.prev;
-    row._c.stock.value = r.stock;
-    refresh(row._c.days, r);
+    var items = u.batch ? u.batch : [u];
+    items.forEach(function (it) {
+      var row = box.children[it.i], r = state.rows[it.i];
+      if (!row || !r) return;
+      r.stock = it.prev;
+      row._c.stock.value = r.stock;
+      refresh(row._c.days, r);
+    });
     state.undo = null;
     save();
     showUndo();
@@ -1129,7 +1222,7 @@ function copyToClipboard(text, btn) {
   var pending = null;
   function askClear(row) {
     var r = row._r;
-    if (!r.name && !r.stock && !r.use) return;          // 整行都没内容，点了没反应
+    if (!r.name && !r.stock && !r.use && !r.plus && !r.minus) return;          // 整行都没内容，点了没反应
     pending = row;
     var nm = r.name ? "「" + (r.name.length > 12 ? r.name.slice(0, 12) + "…" : r.name) + "」" : "";
     document.getElementById("b-dlgT").textContent = "是否清空第 " + (idxOf(row) + 1) + " 项" + nm + "？";
@@ -1142,10 +1235,18 @@ function copyToClipboard(text, btn) {
     var row = pending;
     if (row) {
       var r = row._r, c = row._c, i = idxOf(row);
-      r.name = ""; r.stock = ""; r.use = "";
+      r.name = ""; r.stock = ""; r.use = ""; r.plus = ""; r.minus = "";
       c.name.value = ""; c.stock.value = ""; c.use.value = ""; c.plus.value = ""; c.minus.value = "";
       refresh(c.days, r);
-      if (state.undo && state.undo.i === i) { state.undo = null; showUndo(); }
+      if (state.undo) {
+        if (state.undo.batch) {
+          state.undo.batch = state.undo.batch.filter(function (it) { return it.i !== i; });
+          if (!state.undo.batch.length) state.undo = null;
+          showUndo();
+        } else if (state.undo.i === i) {
+          state.undo = null; showUndo();
+        }
+      }
       save();
     }
     closeAsk();
@@ -1197,16 +1298,26 @@ function copyToClipboard(text, btn) {
     });
 
     // 「+」格输入数字 → 库存加上这个数；「-」格输入数字 → 库存减去这个数。
-    // 输完点键盘确定或点别处就生效，这一格自动清空，库存立刻更新（不需要输入正负号）
+    // 解锁状态(🔓)：输完点键盘确定或点别处立即计算并清空（也可点表头 + / - 一次性批量计算）。
+    // 锁住状态(🔒)：只保存输入的数字，不计算也不清空；等解锁后点表头 + / - 一次性全部加/减。
     function adjuster(sign) {
+      var key = sign > 0 ? "plus" : "minus";
       var el = numInput("", "decimal");
-      el.addEventListener("input", function () { el.value = el.value.replace(/[^\d.]/g, ""); });
+      el.value = r[key];
+      el.addEventListener("input", function () {
+        el.value = el.value.replace(/[^\d.]/g, "");
+        r[key] = el.value;
+        save();
+      });
       el.addEventListener("blur", function () {
+        var locked = sign > 0 ? state.lockPlus : state.lockMinus;
+        if (locked) return;
+        if (skipBlurSign === sign) { skipBlurSign = 0; return; }
         var raw = el.value.trim();
         if (raw === "") return;
         if (!/^\d+(\.\d+)?$/.test(raw)) {
           el.classList.add("bad");
-          setTimeout(function () { el.classList.remove("bad"); el.value = ""; }, 600);
+          setTimeout(function () { el.classList.remove("bad"); el.value = ""; r[key] = ""; save(); }, 600);
           return;
         }
         var delta = sign * parseFloat(raw);
@@ -1214,6 +1325,7 @@ function copyToClipboard(text, btn) {
         var next = Math.max(0, r2((num(r.stock) || 0) + delta));   // 库存最少减到 0
         r.stock = String(next);
         st.value = r.stock;
+        r[key] = "";
         el.value = "";
         state.undo = { i: idxOf(row), prev: prevStr, delta: (sign < 0 ? "−" : "+") + Math.abs(parseFloat(raw)) };
         save();
@@ -1236,6 +1348,49 @@ function copyToClipboard(text, btn) {
     box.appendChild(row);
     refresh(days, r);
   });
+
+  // ===== 点表头「+」或「-」：未锁住时一次性把整列填好的数字全部加/减 =====
+  function applyAll(sign) {
+    skipBlurSign = 0;
+    var locked = sign > 0 ? state.lockPlus : state.lockMinus;
+    if (locked) {
+      var lk = sign > 0 ? lkPlus : lkMinus;
+      lk.classList.add("warn");
+      setTimeout(function () { lk.classList.remove("warn"); }, 500);
+      return;
+    }
+    var key = sign > 0 ? "plus" : "minus";
+    var todo = [], bad = false;
+    [].forEach.call(box.children, function (row, i) {
+      var r = row._r, el = row._c[key];
+      var raw = el.value.trim();
+      if (raw === "") return;
+      if (!/^\d+(\.\d+)?$/.test(raw)) {
+        bad = true;
+        el.classList.add("bad");
+        setTimeout(function () { el.classList.remove("bad"); }, 700);
+        return;
+      }
+      todo.push({ row: row, r: r, el: el, i: i, val: parseFloat(raw) });
+    });
+    if (bad || !todo.length) return;
+    var batch = [];
+    todo.forEach(function (it) {
+      var prevStr = it.r.stock;
+      var next = Math.max(0, r2((num(it.r.stock) || 0) + sign * it.val));
+      it.r.stock = String(next);
+      it.row._c.stock.value = it.r.stock;
+      it.r[key] = "";
+      it.el.value = "";
+      refresh(it.row._c.days, it.r);
+      batch.push({ i: it.i, prev: prevStr, delta: (sign < 0 ? "−" : "+") + Math.abs(it.val) });
+    });
+    state.undo = { batch: batch, sign: sign };
+    save();
+    showUndo();
+  }
+  sgPlus.onclick = function () { applyAll(1); };
+  sgMinus.onclick = function () { applyAll(-1); };
 
   // ===== 长按任意一行（序号除外），上下拖动换顺序 =====
   var LONG = 400, SLOP = 8;
