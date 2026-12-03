@@ -201,15 +201,16 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pB .lockbar .lk {
   border-top: 1px solid var(--grid); border-right: 1px solid var(--grid);
   background: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: 15px; cursor: pointer; user-select: none;
+  cursor: pointer; user-select: none;
 }
+#pB .lockbar .lk svg { width: 18px; height: 18px; display: block; }
 #pB .lockbar .lk.first { border-left: 1px solid var(--grid); }
 #pB .lockbar .lk:active { background: #eee; }
-#pB .lockbar .lk.locked { background: #fff3cd; }
-#pB .lockbar .lk.warn { background: #ffe3e3; }
+#pB .lockbar .lk.locked { background: #ffe4e4; box-shadow: inset 0 0 0 1px #f2a2a2; }
+#pB .lockbar .lk.warn { background: #ffcccc; }
 #pB .hd .body > div.sg { font-size: 18px; background: #fff; cursor: pointer; user-select: none; }
 #pB .hd .body > div.sg:active { background: #eee; }
-#pB .hd .body > div.sg.locked { background: #f0f0f0; color: #b0b0b0; cursor: not-allowed; }
+#pB .hd .body > div.sg.locked { background: #f0f0f0; color: #bbb; cursor: not-allowed; }
 </style>
 <style>
 /* ===== 第 3 页：物品清单（两栏排版，一屏放下）===== */
@@ -388,8 +389,8 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
     <div class="rn"></div>
     <div class="body">
       <div class="cprow"><button type="button" class="cpbtn exbtn">导出</button><button type="button" class="cpbtn imbtn">导入</button></div>
-      <div class="lk first" id="b-lk-plus" title="锁住/打开 + 列">🔓</div>
-      <div class="lk" id="b-lk-minus" title="锁住/打开 - 列">🔓</div>
+      <div class="lk first" id="b-lk-plus" title="锁住/打开 + 列"></div>
+      <div class="lk" id="b-lk-minus" title="锁住/打开 - 列"></div>
       <div class="sp"></div>
     </div>
   </div>
@@ -1129,7 +1130,10 @@ function copyToClipboard(text, btn) {
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-  // ===== 锁状态：点击锁格切换 锁住(🔒) / 打开(🔓) =====
+  // ===== 锁状态：红色实心闭锁（锁住） vs 绿色空心开锁（打开） =====
+  var LOCKED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" fill="none" stroke="#d92b2b" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="#d92b2b"/><circle cx="12" cy="15" r="1.4" fill="#fff"/><path d="M12 15.8v2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var UNLOCKED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 11V7.5a3.5 3.5 0 0 0-7 0v2" fill="none" stroke="#2b8a3e" stroke-width="2.2" stroke-linecap="round"/><rect x="8.5" y="11" width="12" height="10" rx="2" fill="none" stroke="#2b8a3e" stroke-width="2.2"/><circle cx="14.5" cy="16" r="1.3" fill="#2b8a3e"/></svg>';
+
   var lkPlus = document.getElementById("b-lk-plus");
   var lkMinus = document.getElementById("b-lk-minus");
   var sgPlus = document.getElementById("b-sg-plus");
@@ -1137,11 +1141,11 @@ function copyToClipboard(text, btn) {
   var skipBlurSign = 0;
 
   function syncLocks() {
-    lkPlus.textContent = state.lockPlus ? "🔒" : "🔓";
+    lkPlus.innerHTML = state.lockPlus ? LOCKED_SVG : UNLOCKED_SVG;
     lkPlus.classList.toggle("locked", state.lockPlus);
     sgPlus.classList.toggle("locked", state.lockPlus);
 
-    lkMinus.textContent = state.lockMinus ? "🔒" : "🔓";
+    lkMinus.innerHTML = state.lockMinus ? LOCKED_SVG : UNLOCKED_SVG;
     lkMinus.classList.toggle("locked", state.lockMinus);
     sgMinus.classList.toggle("locked", state.lockMinus);
   }
@@ -1298,8 +1302,8 @@ function copyToClipboard(text, btn) {
     });
 
     // 「+」格输入数字 → 库存加上这个数；「-」格输入数字 → 库存减去这个数。
-    // 解锁状态(🔓)：输完点键盘确定或点别处立即计算并清空（也可点表头 + / - 一次性批量计算）。
-    // 锁住状态(🔒)：只保存输入的数字，不计算也不清空；等解锁后点表头 + / - 一次性全部加/减。
+    // 解锁状态：输完点键盘确定或点别处立即计算并清空（也可点表头 + / - 一次性批量计算）。
+    // 锁住状态：只保存输入的数字，不计算也不清空；等解锁后点表头 + / - 一次性全部加/减。
     function adjuster(sign) {
       var key = sign > 0 ? "plus" : "minus";
       var el = numInput("", "decimal");
