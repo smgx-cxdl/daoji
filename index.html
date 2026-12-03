@@ -206,8 +206,7 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pB .lockbar .lk svg { width: 18px; height: 18px; display: block; }
 #pB .lockbar .lk.first { border-left: 1px solid var(--grid); }
 #pB .lockbar .lk:active { background: #eee; }
-#pB .lockbar .lk.locked { background: #ffe4e4; box-shadow: inset 0 0 0 1px #f2a2a2; }
-#pB .lockbar .lk.warn { background: #ffcccc; }
+#pB .lockbar .lk.warn { background: #ffe3e3; }
 #pB .hd .body > div.sg { font-size: 18px; background: #fff; cursor: pointer; user-select: none; }
 #pB .hd .body > div.sg:active { background: #eee; }
 #pB .hd .body > div.sg.locked { background: #f0f0f0; color: #bbb; cursor: not-allowed; }
@@ -1130,8 +1129,8 @@ function copyToClipboard(text, btn) {
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-  // ===== 锁状态：红色实心闭锁（锁住） vs 绿色空心开锁（打开） =====
-  var LOCKED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" fill="none" stroke="#d92b2b" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="#d92b2b"/><circle cx="12" cy="15" r="1.4" fill="#fff"/><path d="M12 15.8v2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  // ===== 锁状态：黑色实心闭锁（锁住） vs 绿色空心开锁（打开） =====
+  var LOCKED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" fill="none" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="#222"/><circle cx="12" cy="15" r="1.4" fill="#fff"/><path d="M12 15.8v2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var UNLOCKED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 11V7.5a3.5 3.5 0 0 0-7 0v2" fill="none" stroke="#2b8a3e" stroke-width="2.2" stroke-linecap="round"/><rect x="8.5" y="11" width="12" height="10" rx="2" fill="none" stroke="#2b8a3e" stroke-width="2.2"/><circle cx="14.5" cy="16" r="1.3" fill="#2b8a3e"/></svg>';
 
   var lkPlus = document.getElementById("b-lk-plus");
