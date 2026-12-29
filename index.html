@@ -101,6 +101,10 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 #pA .row input:focus { pointer-events: auto; background: #fff8e6; }
 #pA .bad { background: #ffe3e3 !important; }
 #pA .rem.low { color: var(--red); }
+#pA .hd .body > div#a-start { background: #fff; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#pA .hd .body > div#a-start:active { background: #eee; }
+#pA #a-tip { font-size: 12px; color: var(--red); text-align: center; }
+#pA #a-tip:not(:empty) { margin-top: 8px; }
 #pA .rem { color: var(--ink); font-size: 13px; display: flex; align-items: center; justify-content: center; padding: 0 2px;
     cursor: pointer; user-select: none; }
 #pA .body.lift { position: relative; z-index: 3; background: #fffbe8;
@@ -379,9 +383,10 @@ body.dragging * { user-select: none; -webkit-user-select: none; }
 
   <div class="row hd">
     <div class="rn"></div>
-    <div class="body"><div>事项</div><div>自</div><div class="th-term">期限<small>（天）</small></div><div>至</div><div>余天</div></div>
+    <div class="body"><div>事项</div><div id="a-start" title="把今天日期填入选中的格子">自</div><div class="th-term">期限<small>（天）</small></div><div>至</div><div>余天</div></div>
   </div>
   <div id="a-rows"></div>
+  <div id="a-tip"></div>
 
   <div class="mini-wrap">
     <div class="mrow mhd">
@@ -737,6 +742,29 @@ function copyToClipboard(text, btn) {
   };
 
   var box = document.getElementById("a-rows");
+
+  // ===== 先点「自」下面的格子，再点标题「自」：填入今天日期 =====
+  var selFrom = null, tipTimer = 0;
+  var startHd = document.getElementById("a-start");
+  var tipEl = document.getElementById("a-tip");
+  startHd.addEventListener("mousedown", function (e) { e.preventDefault(); });   // 不让输入框先失去焦点
+  startHd.onclick = function () {
+    if (!selFrom) {
+      tipEl.textContent = "请先点一下「自」下方的格子，再点「自」";
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(function () { tipEl.textContent = ""; }, 2500);
+      return;
+    }
+    var row = selFrom;
+    tipEl.textContent = "";
+    row._r.from = todayIso();
+    row._in.f.value = fmt(row._r.from);
+    syncToFromTerm(row);          // 已填期限的话，「至」一起算出来
+    updateRem(row);
+    save();
+    row._in.f.blur();             // 收起键盘
+  };
+
   function buildRows() {
     box.innerHTML = "";
     state.rows.forEach(function (r) {
@@ -759,6 +787,8 @@ function copyToClipboard(text, btn) {
       }, function () { updateRem(row); });
       var fw = document.createElement("div");
       fw.appendChild(fIn);
+      fIn.addEventListener("focus", function () { selFrom = row; });
+      fIn.addEventListener("blur", function () { if (selFrom === row) selFrom = null; });
 
       var kIn = document.createElement("input");
       kIn.type = "text"; kIn.className = "term"; kIn.autocomplete = "off";
